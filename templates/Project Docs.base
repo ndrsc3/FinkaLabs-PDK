@@ -1,0 +1,25 @@
+filters:
+  and:
+    - type == "project-doc"
+    - file.hasTag("REPLACE-WITH-PROJECT-TAG")
+properties:
+  file.name:
+    displayName: Document
+  stage:
+    displayName: Stage
+  version:
+    displayName: Version
+  status:
+    displayName: Status
+  updated:
+    displayName: Updated
+views:
+  - type: table
+    name: Documents
+    order:
+      - file.name
+      - stage
+      - version
+      - status
+      - updated
+    sort: []

@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Obsidian — these only appear if someone opens the repo as a vault
+.obsidian/
+.trash/
+.obsidian.vimrc
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Misc
+*.log

@@ -1,0 +1,75 @@
+# Changelog
+
+All notable changes to the Finka Labs PDK are documented here.
+
+This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+
+- **MAJOR** — breaking changes to the methodology (stages renamed, removed, or reordered; required-field changes)
+- **MINOR** — new templates, new stages, new methodology sections; backwards-compatible additions
+- **PATCH** — fixes to docs, typos, broken references; no methodology impact
+
+Each version corresponds to a git tag and a GitHub Release with release notes.
+
+---
+
+## [Unreleased]
+
+*Changes staged for the next release land here.*
+
+---
+
+## [1.2.0] — 2026-05-23
+
+Additive release driven by a usage audit across six real projects in the original Finka Labs vault. Every change here is grounded in observed patterns from real PDK usage — see the audit findings for evidence. **No sections were removed** — empty slots are scaffolding for future growth.
+
+### Added
+
+- **Competitive Landscape table** (optional) in `PDK - 01 Explore.md` under Discovery Research. Three of four research-driven projects in the source vault already created this organically in Explore — formalizing the slot. The Architect template's Selection Research section now points back rather than duplicating.
+- **Spec Sync Check** (§10) in `PDK - 04 Architect.md` — a closing checkpoint that audits any decisions made during Architect against the Functional Spec, with explicit "what to back-propagate vs. what stays in Architect" guidance. Addresses an observed failure mode where Architect-phase decisions invalidated the Spec without anyone updating it.
+- **Working Notes callout** at the top of every template (Project Index + 4 stage docs) — a collapsible slot for inline TODOs, rabbit holes, and parked thoughts so they don't get jammed into the wrong section.
+- **Future Explorations section** in `PDK - Project Index.md` — a formal slot for adjacent project sparks that aren't Phase 2 deferrals but are worth keeping the trail to.
+- **`stage_status:` frontmatter field** on Project Index — `in-progress` / `ready-to-advance` / `blocked`. Separates "current stage" from "ready to advance to next stage" so the `stage:` field doesn't have to do both jobs.
+- **Frontmatter Vocabulary section** in `Workflow Overview.md` — defines the value sets for `stage:`, `stage_status:`, `status:`, `version:`, `spec_version:`, and `pdk_version:`. Fixes inconsistent `status:` usage observed across projects.
+- **Pointer from Architect §2 back to Explore Competitive Landscape** — keeps the two stages from duplicating work.
+- **`Field Notes.md`** in `methodology/` — methodology-scoped journal for observations from active PDK use, with a three-stage promotion rule (first instance → recurring → promoted to canon). Fills the gap between Working Notes (project-scoped) and the CHANGELOG (post-promotion record). Lets the methodology evolve from raw signal rather than premature version bumps.
+
+### Changed
+
+- `pdk_version:` bumped to `1.2.0` in all 5 templates.
+- **Repo structure flattened** — templates moved from `_resources/_templates/pdk/` to top-level `templates/`, and methodology docs moved from `Methods/Project Development Kit/` to top-level `methodology/`. Removes layers of nesting; users can adopt the kit without inheriting opinions about where things live in their own vault. Update your Templater "Template folder location" setting if needed.
+
+---
+
+## [1.1.0] — 2026-05-22
+
+### Added
+- **`pdk_version:` field** in every template's frontmatter — so instantiated project docs carry the PDK version they were created from. Lets you grep across a vault to find docs on stale template versions.
+- **`Project Docs.base` template** at `_resources/_templates/pdk/Project Docs.base` — a manual-copy template for the per-project Bases view referenced in the setup steps. (Previously referenced in `README-StartHere.md` but the template file was missing.)
+- **`CHANGELOG.md`** at repo root — hoisted from the table inside `Workflow Overview.md` so version history is discoverable without opening the methodology doc.
+- **`LICENSE`** (MIT) — formalizes the "released for community use" intent from the README.
+- **`CONTRIBUTING.md`** + GitHub issue and PR templates — entry points for collective evolution.
+- **`.gitignore`** — covers macOS / Obsidian / editor artifacts.
+
+### Changed
+- `author:` field in `PDK - 03 Functional Spec.md` no longer hardcoded to "Nicholas" — now blank for community users to fill in.
+- Workflow Overview changelog table now points readers to this file as source of truth.
+
+### Fixed
+- Setup step 4 in `README-StartHere.md` now resolves to a real file (the new `Project Docs.base` template).
+
+---
+
+## [1.0.0] — 2026-03-20
+
+### Added
+- Initial release of the PDK.
+- Five-stage workflow: Explore → Define → Specify → Architect → Build (Handoff).
+- Five Templater templates: Project Index, 01 Explore, 02 Decisions Log, 03 Functional Spec, 04 Architect.
+- Methodology docs: `README-StartHere.md`, `Workflow Overview.md`.
+
+---
+
+[Unreleased]: ./
+[1.2.0]: ./
+[1.1.0]: ./
+[1.0.0]: ./
