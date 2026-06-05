@@ -18,6 +18,17 @@ Each version corresponds to a git tag and a GitHub Release with release notes.
 
 ---
 
+## [1.3.0] — 2026-06-05
+
+Additive release. Two methodology additions grounded in real PDK use — a web-app build and a head-to-head autonomous-build experiment. **No sections removed.**
+
+### Added
+
+- **Design Exploration** — a third path beyond Research-Then-Decide, in `Workflow Overview.md` (Stage 4) and a new optional **§2b** in `PDK - 04 Architect.md`. For a design decision that can't be settled from research alone (especially aesthetic ones, where *description ≠ experience*), specify a small **build-to-compare** deliverable — build 2–3 candidates behind a dev-only surface, view them side by side, and pick from the real thing. In an autonomous build this is a legitimate **escalate-to-human** outcome: the builder builds the candidates, the owner picks.
+- **Build-layer git conventions** at Stage 5 (Build Handoff), in `Workflow Overview.md`: a blank `main` (production) + an integration branch + `feature/*` in their own **git worktrees** (avoids the clobbering and mid-deploy races of switching branches in a shared checkout); **build-to-compare / Design Exploration branches are preview-only** and `main` stays blank until a real build is chosen and promoted; `.gitignore` tooling output (`.vercel`, `dist`, `node_modules`); set the deploy-linked git author; guard `prepare`/postinstall hooks so they no-op in CI.
+
+---
+
 ## [1.2.0] — 2026-05-23
 
 Additive release driven by a usage audit across six real projects in the original Finka Labs vault. Every change here is grounded in observed patterns from real PDK usage — see the audit findings for evidence. **No sections were removed** — empty slots are scaffolding for future growth.
@@ -70,6 +81,7 @@ Additive release driven by a usage audit across six real projects in the origina
 ---
 
 [Unreleased]: ./
+[1.3.0]: ./
 [1.2.0]: ./
 [1.1.0]: ./
 [1.0.0]: ./

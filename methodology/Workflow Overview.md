@@ -1,7 +1,7 @@
 ---
 title: Project Development Workflow Overview
-version: "1.2.0"
-updated: 2026-05-23
+version: "1.3.0"
+updated: 2026-06-05
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # Project Development Workflow Overview
-*Finka Labs Development Methodology · ==v1.2.0==*
+*Finka Labs Development Methodology · ==v1.3.0==*
 
 > [!info] Version history
 > Full changelog lives at `CHANGELOG.md` in the repo root. Pre-canonical observations from active use live in [[Field Notes]] — patterns there get promoted into this doc once they stabilize.
@@ -145,6 +145,11 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 
 → Templater template: `PDK - 04 Architect`
 
+> [!tip] Design Exploration — a third path beyond Research-Then-Decide *(added v1.3.0)*
+> Some decisions can't be made from research alone — especially aesthetic ones, where *description ≠ experience*. When a key design choice resists a paper decision, don't force it: specify a small **build-to-compare** deliverable. Build 2–3 candidate implementations behind a dev-only surface, view them side by side, and pick from the real thing. List the candidates, the selection criteria, and what happens to the alternatives (often they survive as a builder-playground).
+>
+> Generalizes beyond visuals — animation curves, transition timing, copy voice samples, UX flow variants. Crucially for autonomous builds: a Design Exploration is a legitimate **escalate-to-human** outcome — the builder builds the candidates, the owner picks.
+
 ---
 
 ### Stage 5 — Build (Handoff)
@@ -158,6 +163,7 @@ The Architect doc being complete is the trigger. At handoff:
 2. Bring the Decisions Log, Functional Spec, and Architect doc into `docs/` in the repo
 3. Set up `CLAUDE.md` in the repo root — distilled from the index note's Key Constraints and Current Focus
 4. Update the project index note: set `stage: build`, add `repo` URL to frontmatter, populate **Handoff Notes**
+5. **Set up the build-layer git conventions** *(added v1.3.0)*, so git hygiene is right from day one: a blank `main` (production) + an integration branch + `feature/*` branches, each in its own **git worktree** when working in parallel (one folder per branch, shared `.git` — avoids the clobbering and mid-deploy races of switching branches in a shared checkout); any **build-to-compare / Design Exploration** branches are **preview-only**, and `main` stays blank until a real build is chosen and promoted (a deliberate decision); `.gitignore` tooling output (`.vercel`, `dist`, `node_modules`); set the deploy-linked git author; and guard `prepare`/postinstall hooks so they no-op in CI.
 
 > [!warning] The vault's role shifts at handoff
 > Obsidian becomes ==archival==, not active. The repo holds the live build context. If product decisions change during Build, update the Decisions Log here for the record — but the repo's `docs/` is what Claude Code reads.
@@ -281,4 +287,4 @@ Stamped at creation from the template. Lets you grep across a vault to find docs
 
 ---
 
-*PDK v1.2.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v1.3.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*

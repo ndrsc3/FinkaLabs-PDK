@@ -7,7 +7,7 @@ await tp.file.rename(project + " - 02 Decisions Log");
 ---
 title: "<% project %> — Decisions Log"
 type: project-doc
-pdk_version: "1.2.0"
+pdk_version: "1.3.0"
 stage: decisions-log
 status: active
 project: "<% project %>"

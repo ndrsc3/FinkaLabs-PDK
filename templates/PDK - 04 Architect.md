@@ -7,7 +7,7 @@ await tp.file.rename(project + " - 04 Architect");
 ---
 title: "<% project %> — Architect"
 type: project-doc
-pdk_version: "1.2.0"
+pdk_version: "1.3.0"
 stage: architect
 status: in-progress
 version: "0.1"
@@ -71,6 +71,19 @@ aliases:
 | | | | | Use / Skip / Monitor |
 
 ### Key Findings
+
+---
+
+## 2b. Design Exploration *(optional — added v1.3.0)*
+
+> [!tip] When to use
+> For a key design decision that can't be made from research alone — especially aesthetic ones, where *description ≠ experience*. Instead of forcing a paper decision, specify a small **build-to-compare** deliverable: build 2–3 candidates behind a dev-only surface, view side by side, pick from the real thing. Generalizes to animation curves, transition timing, copy-voice samples, UX flow variants. In an autonomous build, this is a legitimate **escalate-to-human** outcome — the builder builds the candidates, the owner picks.
+
+| Decision under exploration | Candidates to build | Selection criteria | Fate of alternatives |
+|---|---|---|---|
+| | | | (discard / keep as playground / …) |
+
+*Leave empty if every design decision can be made from research.*
 
 ---
 

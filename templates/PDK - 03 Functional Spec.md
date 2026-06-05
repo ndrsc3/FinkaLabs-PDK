@@ -7,7 +7,7 @@ await tp.file.rename(project + " - 03 Functional Spec");
 ---
 title: "<% project %> — Functional Spec"
 type: project-doc
-pdk_version: "1.2.0"
+pdk_version: "1.3.0"
 stage: functional-spec
 status: draft
 version: "0.1"

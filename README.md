@@ -4,7 +4,7 @@ A lightweight, opinionated methodology for taking a project from rough idea to b
 
 The PDK lives as a set of Obsidian notes + Templater templates. It gives you a five-stage workflow (Explore → Define → Specify → Architect → Build) where every stage doubles as a context packet you can hand to Claude (or any AI collaborator) at the start of a session.
 
-**Current version:** 1.2.0 — see [CHANGELOG.md](./CHANGELOG.md)
+**Current version:** 1.3.0 — see [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -130,4 +130,4 @@ Quick map:
 
 Developed by Finka Labs as an internal methodology, then released to the community.
 
-*PDK v1.2.0*
+*PDK v1.3.0*

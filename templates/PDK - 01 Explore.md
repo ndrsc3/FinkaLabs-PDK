@@ -7,7 +7,7 @@ await tp.file.rename(project + " - 01 Explore");
 ---
 title: "<% project %> — Explore"
 type: project-doc
-pdk_version: "1.2.0"
+pdk_version: "1.3.0"
 stage: explore
 status: in-progress
 project: "<% project %>"
