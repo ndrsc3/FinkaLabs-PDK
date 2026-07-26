@@ -14,7 +14,10 @@ Each version corresponds to a git tag and a GitHub Release with release notes.
 
 ## [Unreleased]
 
-*Changes staged for the next release land here.*
+### Added
+
+- **"When to Use It — and When Not To"** in `methodology/README-StartHere.md` — explicit criteria for skipping the kit: you already know what you're building, the project is smaller than the planning, or you only need tracking (PDK ends at planning; it is not a tracker).
+- **Troubleshooting table** in `methodology/README-StartHere.md` — symptom / likely cause / fix for the common instantiation failures: missing index, unset `project_type`, name collisions in the vault-wide lookup, capitalised type values, empty conditional sections, an unconfigured Docs.base, and the hardware-only templates refusing to run.
 
 ---
 

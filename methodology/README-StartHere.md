@@ -17,6 +17,24 @@ For observations from active use that may evolve the methodology → [[Field Not
 
 ---
 
+## When to Use It — and When Not To
+
+**Use PDK when:**
+- You have an idea and want to think it all the way through before starting
+- You're coordinating AI-assisted execution and need a context packet that survives between sessions
+- The project has enough moving parts that an unstructured plan would lose pieces
+- You want a permanent record of *why* decisions were made, not just what they were
+
+**Don't use PDK when:**
+- You already know exactly what you're building and you're ready to execute
+- The project is small enough that planning takes longer than doing
+- You only need ongoing tracking — **PDK ends at planning.** It is not a tracker, and Stage 5's Gantt and check-in log are starter shapes to move elsewhere
+
+> [!tip] The honest test
+> If you can already answer "what is this and why does it exist" in two sentences, and nobody is going to ask *why* six months from now, skip the kit and go build.
+
+---
+
 ## How to Start a New Project
 
 > [!todo] Setup Steps
@@ -60,6 +78,20 @@ For observations from active use that may evolve the methodology → [[Field Not
 
 > [!example] Add your own examples here
 > Populate this section with links to projects in your own vault that have been through the PDK workflow. Good candidates: a strong Functional Spec, a project that exercised the full Explore → Architect arc, a project where the Decisions Log earned its keep.
+
+---
+
+## If Something Goes Wrong
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| "Project index note not found" on instantiating a stage | The index doesn't exist yet, or its filename doesn't match `[Project Name].md` | Create the index from `PDK - Project Index` first; check the filename matches the name you typed |
+| "project_type missing" Notice | Index exists but the field is blank | Set it to one of `software` · `hardware` · `mixed` · `operational` |
+| `"<name>" is not a project index note` | A different note in the vault shares that name, and the template found it first | Project names must be unique vault-wide — the lookup matches on filename. Rename one, or make the name more specific |
+| Wrong sections rendered | `project_type` value doesn't match | Values are lowercase: `software`, not `Software` |
+| Conditional sections render with headers but no content | Intentional — the header shows what applies to this type | Fill it in or delete it. Empty scaffolding is deliberate, not a bug |
+| Document Registry shows nothing | The Docs.base wasn't copied, or `file.hasTag()` still has the placeholder tag | Copy `Project Docs.base` into the project folder and set its tag to the project's |
+| BOM / Wiring templates refuse to run | They're hardware-only by design | They require `project_type: hardware` or `mixed` |
 
 ---
 
