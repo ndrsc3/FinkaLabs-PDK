@@ -1,0 +1,268 @@
+<%*
+const project = await tp.system.prompt("Project name");
+const indexFile = tp.file.find_tfile(project);
+if (!indexFile) {
+  new Notice(`PDK: project index note "${project}" not found. Create it from "PDK - Project Index" first.`, 8000);
+  throw new Error(`PDK: project index not found — ${project}`);
+}
+const fm = app.metadataCache.getFileCache(indexFile)?.frontmatter ?? {};
+if (fm.type !== "project") {
+  new Notice(`PDK: "${project}" is not a project index note (frontmatter type must be "project").`, 8000);
+  throw new Error(`PDK: not a project index — ${project}`);
+}
+const projectType = fm.project_type;
+if (!projectType) {
+  new Notice(`PDK: project_type missing from "${project}". Set it in the index frontmatter (software | hardware | mixed | operational) before instantiating stage docs.`, 8000);
+  throw new Error(`PDK: project_type missing — ${project}`);
+}
+const isSoftware = projectType === "software";
+const isHardware = projectType === "hardware";
+const isMixed = projectType === "mixed";
+const isOperational = projectType === "operational";
+const hasCode = isSoftware || isMixed;
+const hasHardware = isHardware || isMixed;
+const hasSchedule = hasHardware || isOperational;
+const projectTag = project.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const date = tp.date.now("YYYY-MM-DD");
+await tp.file.rename(project + " - 05 Build");
+-%>
+---
+title: "<% project %> — Build / Handoff"
+type: project-doc
+project_type: <% projectType %>
+pdk_version: "2.0.0"
+stage: build
+status: in-progress
+project: "<% project %>"
+date: <% date %>
+updated: <% date %>
+repo: ""
+tags:
+  - pdk/build
+  - <% projectTag %>
+aliases:
+  - "<% project %> Build"
+  - "<% project %> Handoff"
+---
+
+# <% project %> — Build / Handoff
+*Stage 5 · Handoff · <% date %> · Type: `<% projectType %>`*
+
+> [!abstract] What this stage produces
+> Stage 5 is the **handoff moment** — the defined boundary between the vault (planning layer) and <%* if (hasCode) { %>the repository (build layer)<%* } else { %>execution (build layer)<%* } %>. It generates the artifacts appropriate to this project's type, then PDK steps back.
+>
+> ==This is not a tracker.== The Gantt and check-in log below are *starter shapes* — maintain them in whatever tool actually fits, not here. The vault becomes archival at handoff; if decisions change during build, record them in [[<% project %> - 02 Decisions Log]] for posterity, but the live context lives <%* if (hasCode) { %>in the repo's `docs/`<%* } else { %>wherever execution is being run<%* } %>.
+
+| | |
+|---|---|
+| **Project Index** | [[<% project %>]] |
+| **Architect** | [[<% project %> - 04 Architect]] |
+| **Functional Spec** | [[<% project %> - 03 Functional Spec]] |
+| **Decisions Log** | [[<% project %> - 02 Decisions Log]] |
+<%* if (hasHardware) { %>| **BOM** | [[<% project %> - BOM]] |
+| **Wiring** | [[<% project %> - Wiring]] |
+<%* } %>| **Resources** | `<% project %>/_resources/` |
+
+---
+
+## Session Prompt
+
+> [!example] Use this to generate the handoff
+> Generate the build handoff for **<% project %>**. Read [[<% project %>]], [[<% project %> - 03 Functional Spec]], [[<% project %> - 04 Architect]], and [[<% project %> - 02 Decisions Log]].<%* if (hasCode) { %> Produce a `CLAUDE.md` body and a `docs/` folder structure I can drop into a fresh repo — ready to serve as context for a Claude Code session.<%* } %><%* if (hasHardware) { %> Also read [[<% project %> - BOM]] and [[<% project %> - Wiring]]; produce a build-order sequence keyed to the measured phases in the Spec, an order-by date for every long-lead part, and a check-in log starter.<%* } else if (isOperational) { %> Produce a Mermaid Gantt of the milestones, a deliverable-owner table, a check-in log starter, and an action plan with the first 3–5 concrete steps.<%* } %> Flag anything in `<% project %>/_resources/` that should ship with the handoff.
+
+> [!note]- Working Notes
+> *Inline TODOs, rabbit holes, and parked thoughts.*
+> -
+
+---
+
+## Handoff Checklist
+
+- [ ] <%* if (hasCode) { %>Repository created<%* } else { %>Execution home chosen (tracker / calendar / shared drive)<%* } %>
+- [ ] Decisions Log, Functional Spec, and Architect doc copied into <%* if (hasCode) { %>`docs/`<%* } else { %>the execution home<%* } %>
+<%* if (hasCode) { %>- [ ] `CLAUDE.md` written at repo root (body below)
+- [ ] Build-layer git conventions applied (see below)
+<%* } %>
+<%* if (hasHardware) { %>- [ ] Long-lead parts ordered — every part in [[<% project %> - BOM]] with a lead time that lands on the critical path
+- [ ] BOM verification pass complete — no `UNVERIFIED` lines remain on critical-path parts
+- [ ] Physical-safety table in [[<% project %> - 04 Architect|Architect]] fully checked off
+<%* } %>
+- [ ] Project index updated: `stage: build`<%* if (hasCode) { %>, `repo` URL added<%* } %>, **Handoff Notes** populated
+- [ ] First 3–5 action-plan steps are concrete enough to start on right now
+<%* if (hasCode) { %>
+
+---
+
+## Handoff Package *(software)*
+
+> [!info] What goes in the target repo
+> Copy the `CLAUDE.md` body below to the repo root, then the three stage docs into `docs/`. Obsidian-flavored syntax (callouts, wikilinks, `==highlights==`) may render oddly outside Obsidian — convert or strip as the target tooling requires.
+
+### `CLAUDE.md` body
+
+```markdown
+# <% project %> — Build Brief
+
+Entrypoint for a Claude Code session building <% project %>.
+
+## What you are building
+
+*(synthesized from Functional Spec §1 Purpose — keep it short)*
+
+## Authoritative reference docs
+
+All docs in `docs/` are authoritative. Read in order:
+
+1. `docs/decisions-log.md` — **constraint document.** Do not re-litigate decided items.
+2. `docs/functional-spec.md` — what to build.
+3. `docs/architecture.md` — how to build it.
+
+## Non-negotiables
+
+*(from the index note's Key Constraints + Decisions Log entries with status `decided`)*
+
+-
+
+## Build order
+
+*(carried from Architect §What Claude Will Build)*
+
+1.
+
+## Success criteria
+
+*(carried from Functional Spec §12)*
+
+- [ ]
+
+## Out of scope
+
+*(carried from Functional Spec §2.3)*
+
+-
+```
+
+### `docs/` contents
+
+| Source | Target filename |
+|--------|-----------------|
+| [[<% project %> - 02 Decisions Log]] | `docs/decisions-log.md` |
+| [[<% project %> - 03 Functional Spec]] | `docs/functional-spec.md` |
+| [[<% project %> - 04 Architect]] | `docs/architecture.md` |
+
+*Review `<% project %>/_resources/` and copy anything execution needs (API specs, reference diagrams, sample data) into `docs/resources/`. Skip vault-only material — in-progress sketches, raw photos, links nobody will reopen.*
+
+---
+
+## Build-Layer Git Conventions *(software)*
+
+> [!important] Set git hygiene from day one
+
+- [ ] **Blank `main`** (production) + an **integration branch**; `feature/*` branches off integration
+- [ ] Each active branch in its own **git worktree** — avoids the clobbering and mid-deploy races of switching branches in a shared checkout
+- [ ] **Build-to-compare / Design Exploration branches are preview-only.** `main` stays blank until a real build is chosen and promoted — that promotion is a deliberate owner decision, never a side effect of a merge
+- [ ] `.gitignore` tooling output: `.vercel`, `dist`, `node_modules`
+- [ ] Deploy-linked **git author** configured
+- [ ] `prepare` / postinstall hooks guarded so they no-op in CI
+<%* } %>
+<%* if (hasHardware) { %>
+
+---
+
+## Build Order *(hardware)*
+
+*Keyed to the measured phases in [[<% project %> - 03 Functional Spec#11. Implementation Roadmap|Spec §11]]. Each step ends in something seen or measured.*
+
+| # | Step | Phase | Parts needed | Exit criterion *(seen / measured)* | Done |
+|---|------|-------|--------------|-----------------------------------|------|
+| 1 | | P0 | | | [ ] |
+| 2 | | | | | [ ] |
+
+### Order-By Dates
+
+*Every long-lead part, back-dated from the phase that needs it. This is the most common way a hardware schedule slips.*
+
+| Part | Lead time | Needed by (phase) | **Order by** | Ordered |
+|------|-----------|-------------------|--------------|---------|
+| | | | | [ ] |
+<%* } %>
+<%* if (hasSchedule) { %>
+
+---
+
+## Schedule — Mermaid Gantt
+
+```mermaid
+gantt
+    title <% project %> — Execution Schedule
+    dateFormat YYYY-MM-DD
+    section Phase 1
+    Milestone A         :a1, <% date %>, 7d
+    Milestone B         :a2, after a1, 14d
+    section Phase 2
+    Milestone C         :b1, after a2, 21d
+```
+
+> [!tip] Replace the placeholders with the real milestones from [[<% project %> - 04 Architect|Architect §Schedule Outline]]. Mermaid renders in Obsidian, GitHub, GitLab, and VS Code — this chart travels.
+
+---
+
+## Check-in Log Starter
+
+> [!info] One row per check-in. PDK does not maintain this for you — this is just the shape; keep it wherever the team actually looks.
+
+| Date | Milestone | Status | Notes |
+|------|-----------|--------|-------|
+| <% date %> | Kickoff | Started | |
+<%* } %>
+<%* if (isOperational) { %>
+
+---
+
+## Deliverable Owners *(operational)*
+
+| Deliverable | Owner | Target date | Confirmed with them? |
+|-------------|-------|-------------|---------------------|
+| | | | [ ] |
+<%* } %>
+
+---
+
+## Action Plan
+
+> [!todo] First 3–5 concrete moves
+> *Specific enough that you could start the first one right now.*
+
+1.
+2.
+3.
+
+---
+
+## Success Criteria
+
+*Carried from [[<% project %> - 03 Functional Spec#12. Success Criteria|Spec §12]].*
+
+- [ ]
+- [ ]
+
+---
+
+## After This Stage
+
+PDK is out of the loop for <% project %>.
+<%* if (hasCode) { %>
+**Software:** open Claude Code in the repo, point it at `CLAUDE.md`, start with the first build-order item.
+<%* } %>
+<%* if (hasHardware) { %>
+**Hardware:** work the build order phase by phase. Keep [[<% project %> - BOM]] current as parts are ordered, substituted, or found dead — it outlives this doc and is what repair and rebuild read from.
+<%* } %>
+<%* if (isOperational) { %>
+**Operational:** move the Gantt and check-in log into the team's real tool. Begin with the first milestone.
+<%* } %>
+
+If new decisions emerge during execution, append them to [[<% project %> - 02 Decisions Log]] — the log remains the permanent constraint record after this stage closes.
+
+---
+
+*Stage 5 complete → handoff complete.*

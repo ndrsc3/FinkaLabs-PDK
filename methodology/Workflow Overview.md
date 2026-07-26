@@ -1,7 +1,7 @@
 ---
 title: Project Development Workflow Overview
-version: "1.3.0"
-updated: 2026-06-05
+version: "2.0.0"
+updated: 2026-07-25
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # Project Development Workflow Overview
-*Finka Labs Development Methodology · ==v1.3.0==*
+*Finka Labs Development Methodology · ==v2.0.0==*
 
 > [!info] Version history
 > Full changelog lives at `CHANGELOG.md` in the repo root. Pre-canonical observations from active use live in [[Field Notes]] — patterns there get promoted into this doc once they stabilize.
@@ -34,10 +34,32 @@ aliases:
 | Project index note | `[Project Name].md` |
 | Project docs base | `[Project Name] - Docs.base` |
 | Stage documents | `[Project Name] - [##] [Stage].md` |
+| Hardware docs *(hardware / mixed)* | `[Project Name] - BOM.md` · `[Project Name] - Wiring.md` |
+| Source material | `_resources/` inside the project folder |
 
-Stage docs use the numbered prefix so filenames are unique across the vault and wikilinks resolve unambiguously.
+Stage docs use the numbered prefix so filenames are unique across the vault and wikilinks resolve unambiguously. Hardware docs are unnumbered because they aren't stages — they're artifacts that churn on their own cadence and outlive the stage docs.
 
 > [!tip] Templater templates live in the `templates/` folder at the repo root, with the `PDK - ` prefix. Run each template via Templater — it prompts for the project name and renames the file automatically.
+
+---
+
+## Project Types *(added v2.0.0)*
+
+Every project declares a `project_type` on its index note. Stage templates read it and render only the relevant sections — **the templates refuse to instantiate without it.**
+
+| Type | For | Adds |
+|------|-----|------|
+| `software` | Apps, tools, services | Tech Stack, Data Model, What Claude Will Build, File Structure, `CLAUDE.md` handoff |
+| `hardware` | PCBs, sensors, physical builds | BOM + Wiring docs, sourcing/verification, datasheet validation, power budget, mechanical, physical safety, measured build phases |
+| `mixed` | Code **and** hardware | Both |
+| `operational` | Events, courses, logistics | Work breakdown, schedule, delegation, deliverable owners |
+
+**To change type mid-project:** log it in the Decisions Log first (prior type, new type, reason), *then* edit the index, then re-instantiate any in-progress stage doc that needs newly-applicable sections. The log captures the *why*.
+
+> [!warning] The paths are not equally proven
+> `software` is the well-tested path — the kit grew up software-shaped. `mixed` has been run once. **`hardware` has not yet been exercised on a project that is *only* hardware**, so those branches are newer than they look. **`operational` has not been run at all** — it is a hypothesis about what operational planning needs, not a tested shape.
+>
+> If you are the first to run one of the untested paths: expect to fight the templates, and change them to suit the project rather than the reverse. That is what promotes a path from provisional to real. Notes on what broke are the most useful thing you can send back.
 
 ---
 
@@ -85,7 +107,7 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 - If it would only change ==how you build it== → defer to Architect
 
 > [!info] Session prompt
-> Each stage doc opens with a pre-written session prompt — paste it into Claude to start the session with the right context and framing already loaded.
+> Each stage doc opens with a pre-written session prompt. As of v2.0.0 it **references prior-stage docs by wikilink** rather than asking you to paste them — any AI that can read files in the vault reads them directly. Copy the prompt to start the session with the right context and framing already loaded. If you're using a chat-only tool that can't read files, share the referenced docs manually.
 
 → Templater template: `PDK - 01 Explore`
 
@@ -157,6 +179,8 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 > [!note] Purpose
 > Hand off to the build layer. Implementation lives in the repository, not the vault.
 
+Stage 5 has its own template as of v2.0.0 — `PDK - 05 Build`. It generates type-appropriate handoff artifacts (a `CLAUDE.md` body + `docs/` package for software; build order, order-by dates, and a check-in log for hardware; Gantt and deliverable owners for operational), then PDK exits. **It is not a tracker** — the Gantt and check-in log are starter shapes to move into whatever tool the work actually lives in.
+
 The Architect doc being complete is the trigger. At handoff:
 
 1. Create the repository
@@ -168,7 +192,24 @@ The Architect doc being complete is the trigger. At handoff:
 > [!warning] The vault's role shifts at handoff
 > Obsidian becomes ==archival==, not active. The repo holds the live build context. If product decisions change during Build, update the Decisions Log here for the record — but the repo's `docs/` is what Claude Code reads.
 
-> [!info] `docs/` setup for Claude Code is a future extension of this kit — to be documented separately.
+→ Templater template: `PDK - 05 Build`
+
+---
+
+## The Hardware Track *(added v2.0.0)*
+
+Switched on by `project_type: hardware` or `mixed`. Two standalone docs plus four Architect sections. **A first cut, expected to change** — it was generalized from a single real build, so treat the shape as provisional.
+
+| Artifact | Why it's separate |
+|---|---|
+| `PDK - BOM` | Parts, prices, suppliers, per-supplier ordering. Churns independently (prices move, stock evaporates) and outlives the stage docs — it's what repair and the second unit read from. Carries `bom_snapshot:` / `reviewed:` freshness dates |
+| `PDK - Wiring` | Block diagram + signal table. **Planning layer only** — the real EDA schematic lives in the repo's `hardware/`. This doc is the map; the repo holds the territory |
+
+Architect gains **sourcing & verification** (confirm every part on the vendor page; mark `UNVERIFIED` rather than guess — never fabricate a part number, price, or URL), **datasheet validation** (prove load-bearing specs against *this* project's operating point), **power budget**, **mechanical**, and **physical safety** as a first-class section rather than a line in Non-Functional Requirements.
+
+Hardware also replaces the soft MVP/Phase-2/3 roadmap with **measured build phases** — P0–Pn, each with an exit criterion you can *see or measure*. A phase without a measurable exit is a wish.
+
+> [!tip] Order-lead-time is a schedule item, not a purchasing detail. A 6-week part on the critical path outranks any amount of build effort.
 
 ---
 
@@ -223,6 +264,10 @@ flowchart TD
 > [!info] Field semantics
 > Templates use a small set of frontmatter fields with specific meanings. Keep usage consistent across projects so cross-project queries return clean results.
 
+### `project_type:` (Project Index — required; copied to stage docs at creation)
+
+`software` · `hardware` · `mixed` · `operational`. Drives conditional rendering in every stage template; they refuse to instantiate without it. See [[#Project Types (added v2.0.0)|Project Types]] above.
+
 ### `stage:` (Project Index + stage docs)
 
 The methodology stage the project (or doc) is currently in.
@@ -265,6 +310,21 @@ The state of the individual stage document.
 
 Stamped at creation from the template. Lets you grep across a vault to find docs created from older PDK versions and decide whether to migrate.
 
+> [!warning] Never bump `pdk_version` on an existing doc
+> It records **what the doc was authored with**, not what it currently conforms to. Bumping it during a migration destroys the exact signal the field exists to provide — you lose the ability to find pre-migration docs at all. Use `pdk_migrated:` instead.
+
+### `pdk_migrated:` (added v2.0.0)
+
+The PDK version a doc was **retrofitted to**, when it was authored under an earlier one. Absent on docs created natively at the current version — so the two fields together answer three distinct questions:
+
+| Frontmatter | Means |
+|---|---|
+| `pdk_version: "2.0.0"`, no `pdk_migrated` | Authored natively at v2.0.0 |
+| `pdk_version: "1.3.0"` + `pdk_migrated: "2.0.0"` | Authored at v1.3.0, retrofitted to the v2.0.0 schema. Frontmatter conforms; the body may still be v1-shaped |
+| `pdk_version: "1.3.0"`, no `pdk_migrated` | Not yet migrated |
+
+A migrated doc is **not** the same as a rewritten one. Migration is deliberately additive — bring frontmatter into conformance and add missing sections, but leave existing structure and numbering alone so cross-references between project docs don't break.
+
 ---
 
 ## Notes on Working With AI
@@ -287,4 +347,4 @@ Stamped at creation from the template. Lets you grep across a vault to find docs
 
 ---
 
-*PDK v1.3.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v2.0.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*

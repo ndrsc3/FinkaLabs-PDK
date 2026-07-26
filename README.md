@@ -4,7 +4,7 @@ A lightweight, opinionated methodology for taking a project from rough idea to b
 
 The PDK lives as a set of Obsidian notes + Templater templates. It gives you a five-stage workflow (Explore → Define → Specify → Architect → Build) where every stage doubles as a context packet you can hand to Claude (or any AI collaborator) at the start of a session.
 
-**Current version:** 1.3.0 — see [CHANGELOG.md](./CHANGELOG.md)
+**Current version:** 2.0.0 — see [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -29,13 +29,18 @@ FinkaLabs-PDK/
 │   ├── Workflow Overview.md           ← full methodology, stage detail, philosophy
 │   └── Field Notes.md                 ← living journal of observations from real PDK use
 └── templates/
-    ├── PDK - Project Index.md         ← per-project context packet
+    ├── PDK - Project Index.md         ← per-project context packet (sets project_type)
     ├── PDK - 01 Explore.md            ← Stage 1: get it out of your head
     ├── PDK - 02 Decisions Log.md      ← Stage 2: resolve every open question
     ├── PDK - 03 Functional Spec.md    ← Stage 3: what the product does
     ├── PDK - 04 Architect.md          ← Stage 4: how it gets built
+    ├── PDK - 05 Build.md              ← Stage 5: generate the handoff, then exit
+    ├── PDK - BOM.md                   ← hardware / mixed: parts, sourcing, ordering
+    ├── PDK - Wiring.md                ← hardware / mixed: block diagram + signal table
     └── Project Docs.base              ← Bases view template (manual copy)
 ```
+
+**Project types.** As of v2.0.0 each project declares a `project_type` — `software`, `hardware`, `mixed`, or `operational` — and the stage templates render only the sections that apply. The BOM and Wiring templates appear only for hardware and mixed projects.
 
 ---
 
@@ -105,7 +110,7 @@ The **Key Constraints** section of the project index note is a curated distillat
 | **Define**    | Interrogator         | Decisions Log            | No open questions remain that would block writing the spec                |
 | **Specify**   | Synthesizer          | Functional Specification | A developer could start working from this without asking product questions |
 | **Architect** | Researcher/evaluator | Technical Design         | A build session could start without making major architectural decisions  |
-| **Build**     | Implementer          | Working software         | (lives in the code repo, not the vault)                                   |
+| **Build**     | Generator            | Type-specific handoff    | The artifacts exist and the first 3–5 steps are concrete enough to start  |
 
 ---
 
@@ -130,4 +135,4 @@ Quick map:
 
 Developed by Finka Labs as an internal methodology, then released to the community.
 
-*PDK v1.3.0*
+*PDK v2.0.0*

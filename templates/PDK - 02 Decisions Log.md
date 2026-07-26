@@ -1,5 +1,26 @@
 <%*
 const project = await tp.system.prompt("Project name");
+const indexFile = tp.file.find_tfile(project);
+if (!indexFile) {
+  new Notice(`PDK: project index note "${project}" not found. Create it from "PDK - Project Index" first.`, 8000);
+  throw new Error(`PDK: project index not found — ${project}`);
+}
+const fm = app.metadataCache.getFileCache(indexFile)?.frontmatter ?? {};
+if (fm.type !== "project") {
+  new Notice(`PDK: "${project}" is not a project index note (frontmatter type must be "project").`, 8000);
+  throw new Error(`PDK: not a project index — ${project}`);
+}
+const projectType = fm.project_type;
+if (!projectType) {
+  new Notice(`PDK: project_type missing from "${project}". Set it in the index frontmatter (software | hardware | mixed | operational) before instantiating stage docs.`, 8000);
+  throw new Error(`PDK: project_type missing — ${project}`);
+}
+const isSoftware = projectType === "software";
+const isHardware = projectType === "hardware";
+const isMixed = projectType === "mixed";
+const isOperational = projectType === "operational";
+const hasCode = isSoftware || isMixed;
+const hasHardware = isHardware || isMixed;
 const projectTag = project.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const date = tp.date.now("YYYY-MM-DD");
 await tp.file.rename(project + " - 02 Decisions Log");
@@ -7,7 +28,8 @@ await tp.file.rename(project + " - 02 Decisions Log");
 ---
 title: "<% project %> — Decisions Log"
 type: project-doc
-pdk_version: "1.3.0"
+project_type: <% projectType %>
+pdk_version: "2.0.0"
 stage: decisions-log
 status: active
 project: "<% project %>"
@@ -21,12 +43,14 @@ aliases:
 ---
 
 # <% project %> — Decisions Log
-*Started <% date %> · Last updated <% date %>*
+*Started <% date %> · Last updated <% date %> · Type: `<% projectType %>`*
 
 > [!abstract] How to Use
 > This log captures every significant decision made across all stages of the project. It starts being populated during [[<% project %> - 01 Explore|Explore]] and travels with the project through Build.
 >
 > **In an AI-assisted build workflow, this document is also a ==constraint document==.** Hand it to Claude at the start of a build session — it tells Claude: *"these things are already decided, don't re-litigate them."*
+>
+> If the Spec and the Architect doc ever disagree, ==the Decisions Log wins==.
 
 > [!info] Decision Statuses
 > - `decided` — resolved, locked in
@@ -38,12 +62,21 @@ aliases:
 
 ## Session Prompt
 
-> [!example] Paste this to start a Define session
-> I'm working through the Define stage for a project. I'll share the Explore notes, and I'd like you to systematically surface every significant open question — edge cases, constraints, user roles, out-of-scope items — and help me resolve them one by one. For each resolution, we'll add it to the Decisions Log. Here are the Explore notes: [paste [[<% project %> - 01 Explore]]]
+> [!example] Use this to start a Define session
+> I'm working through the Define stage for **<% project %>**. Read [[<% project %>]] and [[<% project %> - 01 Explore]], then systematically surface every significant open question — edge cases, constraints, integrations, technical assumptions, user roles, out-of-scope items — and help me resolve them one by one. Push back if my answers don't hold up; for each resolution we add an entry here.<%* if (hasHardware) { %> This is a hardware project — press on part availability, tolerances, power budget, enclosure and mounting, environmental rating, and safety, since those lock in early and are expensive to reverse.<%* } else if (isOperational) { %> This is an operational project — focus on roles, scheduling, resource needs, deliverable ownership, and dependencies between people.<%* } %> Source material lives in `<% project %>/_resources/` — read what's relevant directly.
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*
 > -
+
+---
+
+## Entry Checklist
+
+> [!todo] At Define entry, before opening new questions
+> - [ ] **Port accumulated decisions.** If this project has a seed or meta-exploration log (a scratch exploration doc, an idea note, a prior conversation), port every committed decision into the Full Decision Log below in canonical shape *first*. Anything not ported becomes a Stage 2 Open Item — the boundary falls out for free.
+> - [ ] **Quick-win pass.** Rapid-fire the obvious decisions before the hard ones. If you can answer in under 30 seconds, decide it now and log it. Define is for the questions that need real interrogation.
+> - [ ] For a decision that's *directional* but not *locked*: file it as `decided` **and** add an Open Item saying "confirm or revise Decision #X before Spec." Avoids the false binary.
 
 ---
 

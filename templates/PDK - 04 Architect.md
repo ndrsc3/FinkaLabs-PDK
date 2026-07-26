@@ -1,5 +1,27 @@
 <%*
 const project = await tp.system.prompt("Project name");
+const indexFile = tp.file.find_tfile(project);
+if (!indexFile) {
+  new Notice(`PDK: project index note "${project}" not found. Create it from "PDK - Project Index" first.`, 8000);
+  throw new Error(`PDK: project index not found — ${project}`);
+}
+const fm = app.metadataCache.getFileCache(indexFile)?.frontmatter ?? {};
+if (fm.type !== "project") {
+  new Notice(`PDK: "${project}" is not a project index note (frontmatter type must be "project").`, 8000);
+  throw new Error(`PDK: not a project index — ${project}`);
+}
+const projectType = fm.project_type;
+if (!projectType) {
+  new Notice(`PDK: project_type missing from "${project}". Set it in the index frontmatter (software | hardware | mixed | operational) before instantiating stage docs.`, 8000);
+  throw new Error(`PDK: project_type missing — ${project}`);
+}
+const isSoftware = projectType === "software";
+const isHardware = projectType === "hardware";
+const isMixed = projectType === "mixed";
+const isOperational = projectType === "operational";
+const hasCode = isSoftware || isMixed;
+const hasHardware = isHardware || isMixed;
+const hasSchedule = hasHardware || isOperational;
 const projectTag = project.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const date = tp.date.now("YYYY-MM-DD");
 await tp.file.rename(project + " - 04 Architect");
@@ -7,7 +29,8 @@ await tp.file.rename(project + " - 04 Architect");
 ---
 title: "<% project %> — Architect"
 type: project-doc
-pdk_version: "1.3.0"
+project_type: <% projectType %>
+pdk_version: "2.0.0"
 stage: architect
 status: in-progress
 version: "0.1"
@@ -23,20 +46,20 @@ aliases:
 ---
 
 # <% project %> — Architect
-*Stage 4 · Technical Design · <% date %>*
+*Stage 4 · Technical Design · <% date %> · Type: `<% projectType %>`*
 
 > [!abstract] How to Use
-> This document answers *how* the product gets built. It comes after the [[<% project %> - 03 Functional Spec]] and turns product decisions into technical decisions. The goal is that a Claude build session can start from this document ==without needing to make major architectural choices mid-stream==.
+> This document answers *how* the <%* if (isOperational) { %>effort gets executed<%* } else { %>product gets built<%* } %>. It comes after the [[<% project %> - 03 Functional Spec]] and turns product decisions into technical decisions. The goal is that a <%* if (hasCode) { %>Claude build session<%* } else { %>build session or execution team<%* } %> can start from this document ==without needing to make major architectural choices mid-stream==.
+
+> [!info] Sections render by `project_type`
+> This doc is rendered for **`<% projectType %>`**. Sections marked *(hardware)*, *(software)*, or *(operational)* appear only for the relevant types. Headings are unnumbered — under conditional rendering, fixed numbers would go stale the moment a section is suppressed. Cross-reference sections by name.
 
 ---
 
 ## Session Prompt
 
-> [!example] Paste this to start an Architect session
-> I'm ready to work through the technical architecture for a project. I'll share the Functional Spec and Decisions Log. Help me work through: build vs. borrow decisions for each capability, tech stack selection with rationale, data model sketch, integration points, and a clear list of what needs to be built from scratch.
->
-> Functional Spec: [paste [[<% project %> - 03 Functional Spec]]]
-> Decisions Log: [paste [[<% project %> - 02 Decisions Log]]]
+> [!example] Use this to start an Architect session
+> I'm working through technical architecture for **<% project %>**. Read [[<% project %>]], [[<% project %> - 03 Functional Spec]], and [[<% project %> - 02 Decisions Log]]. Help me with: build-vs-borrow analysis, <%* if (hasCode && hasHardware) { %>tech stack **and** component selection<%* } else if (hasCode) { %>tech stack selection<%* } else if (hasHardware) { %>component selection and sourcing<%* } else { %>work breakdown and delegation<%* } %> with rationale, <%* if (hasCode) { %>data model sketch, <%* } %><%* if (hasHardware) { %>wiring/signal architecture, power budget, and a physical-safety pass, <%* } %>integration points, and a clear list of what gets built from scratch. Be rigorous — flag anything underspecified rather than filling it in with a plausible guess.<%* if (hasHardware) { %> For any part you propose: fetch and confirm it on the vendor page. If you can't verify it, mark it `UNVERIFIED` — do not invent part numbers, prices, or URLs.<%* } %> Datasheets, vendor pages, and reference material live in `<% project %>/_resources/`.
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*
@@ -44,13 +67,13 @@ aliases:
 
 ---
 
-## 1. Build vs. Borrow Analysis
+## Build vs. Borrow Analysis
 
 > [!info]- Definitions (click to expand)
-> - **Adopt** — use an existing tool as-is with no custom code (near-zero cost)
+> - **Adopt** — use an existing <%* if (hasHardware) { %>module/board/part<%* } else { %>tool<%* } %> as-is with no custom work (near-zero cost)
 > - **Wrap** — build a thin layer around something that already exists
 > - **Integrate** — connect two things that don't natively talk to each other
-> - **Build** — write from scratch because nothing adequate exists
+> - **Build** — make from scratch because nothing adequate exists
 
 | Capability | What Exists | Approach | Notes |
 |------------|-------------|----------|-------|
@@ -58,15 +81,15 @@ aliases:
 
 ---
 
-## 2. Selection Research
+## Selection Research
 
-*Notes from researching existing tools, libraries, and frameworks. Only do this here if it wasn't done during [[<% project %> - 01 Explore|Explore]].*
+*Notes from researching existing <%* if (hasHardware) { %>parts, modules, reference designs, and vendors<%* } else { %>tools, libraries, and frameworks<%* } %>. Only do this here if it wasn't done during [[<% project %> - 01 Explore|Explore]].*
 
-> [!tip] If a Competitive Landscape table was populated in [[<% project %> - 01 Explore#Competitive Landscape|Explore]], reference it here rather than duplicating. Use this section for **build-time selection rationale** — why the chosen tool wins, not what alternatives exist.
+> [!tip] If a Competitive Landscape table was populated in [[<% project %> - 01 Explore#Competitive Landscape|Explore]], reference it here rather than duplicating. Use this section for **build-time selection rationale** — why the chosen option wins, not what alternatives exist.
 
-### Tools Evaluated
+### <%* if (hasCode && hasHardware) { %>Tools, Components, and Vendors Evaluated<%* } else if (hasHardware) { %>Components and Vendors Evaluated<%* } else { %>Tools Evaluated<%* } %>
 
-| Tool | What It Does | Pros | Cons | Decision |
+| <%* if (hasHardware && !hasCode) { %>Part / Vendor<%* } else { %>Tool<%* } %> | What It Does | Pros | Cons | Decision |
 |------|-------------|------|------|----------|
 | | | | | Use / Skip / Monitor |
 
@@ -74,20 +97,21 @@ aliases:
 
 ---
 
-## 2b. Design Exploration *(optional — added v1.3.0)*
+## Design Exploration *(optional)*
 
 > [!tip] When to use
-> For a key design decision that can't be made from research alone — especially aesthetic ones, where *description ≠ experience*. Instead of forcing a paper decision, specify a small **build-to-compare** deliverable: build 2–3 candidates behind a dev-only surface, view side by side, pick from the real thing. Generalizes to animation curves, transition timing, copy-voice samples, UX flow variants. In an autonomous build, this is a legitimate **escalate-to-human** outcome — the builder builds the candidates, the owner picks.
+> For a key design decision that can't be made from research alone — especially aesthetic ones, where *description ≠ experience*. Instead of forcing a paper decision, specify a small **build-to-compare** deliverable: build 2–3 candidates behind a dev-only surface, view side by side, pick from the real thing. Generalizes to animation curves, transition timing, copy-voice samples, UX flow variants<%* if (hasHardware) { %>, and physical candidates — diffuser materials, optic angles, mounting geometries, switch feel<%* } %>. In an autonomous build, this is a legitimate **escalate-to-human** outcome — the builder builds the candidates, the owner picks.
 
 | Decision under exploration | Candidates to build | Selection criteria | Fate of alternatives |
 |---|---|---|---|
 | | | | (discard / keep as playground / …) |
 
 *Leave empty if every design decision can be made from research.*
+<%* if (hasCode) { %>
 
 ---
 
-## 3. Tech Stack
+## Tech Stack *(software)*
 
 | Layer | Choice | Rationale | Alternatives Considered |
 |-------|--------|-----------|------------------------|
@@ -103,7 +127,7 @@ aliases:
 
 ---
 
-## 4. Data Model Sketch
+## Data Model Sketch *(software)*
 
 ```mermaid
 erDiagram
@@ -116,23 +140,171 @@ erDiagram
 | Entity | Key Fields | Notes |
 |--------|-----------|-------|
 | | | |
+<%* } %>
+<%* if (hasHardware) { %>
 
 ---
 
-## 5. Integration Points
+## Component Selection and Sourcing *(hardware)*
+
+> [!important] The BOM is a separate document
+> Parts, prices, suppliers, and verification status live in [[<% project %> - BOM]] — it churns on its own cadence (prices move, parts go out of stock) and is referenced by procurement, build, and repair. **This section holds the *rationale* only:** why this part and not the alternative. Don't duplicate the parts table here.
+
+| Subsystem | Part chosen | Why this one | Alternative rejected | Why not |
+|-----------|-------------|--------------|---------------------|---------|
+| | | | | |
+
+### Sourcing and Verification Discipline
+
+> [!warning] Verify, don't guess
+> Every part gets fetched and confirmed on the vendor page before it enters the BOM. Part numbers, prices, package types, and stock all drift — and a plausible-looking invented part number costs a whole order cycle to discover.
+>
+> - Confirm on the **vendor page**, not from memory or a search snippet
+> - Record the URL and the date checked in the BOM
+> - If it can't be verified, mark it ==`UNVERIFIED`== and move on — never fabricate a part number, price, or link
+> - Flag single-source parts and anything with long lead times *now*, not at order time
+
+- [ ] Every BOM line has a verified vendor URL + check date
+- [ ] Single-source and long-lead parts flagged
+- [ ] Substitutes identified for anything critical-path
+- [ ] Package/footprint confirmed against the board or enclosure
+
+---
+
+## Datasheet and Spec Validation *(hardware)*
+
+*Where a datasheet parameter is load-bearing, prove it against this project's actual operating point rather than assuming the typical-application figure holds. Cite the datasheet section.*
+
+| Claim being relied on | Source (datasheet + section) | This project's operating point | Verdict |
+|---|---|---|---|
+| *e.g. MOSFET switching edge is fast enough* | *AO3406 datasheet §Switching Characteristics* | *~1.4 ms pulse* | *OK — 2 orders of margin* |
+| | | | OK / marginal / fails / unverified |
+
+> [!tip] "Marginal" is a finding, not a failure — record it and add it to the Risk Log with the mitigation.
+
+---
+
+## Power Budget *(hardware)*
+
+| Rail | Consumer | Typical draw | Peak draw | Notes |
+|------|----------|-------------|-----------|-------|
+| | | | | |
+| | | **Total typical** | **Total peak** | |
+
+| | |
+|---|---|
+| **Supply chosen** | |
+| **Headroom at peak** | *(target ≥ 20 %)* |
+| **Thermal implication** | |
+| **Battery runtime** *(if applicable)* | |
+
+> [!warning] Size for peak plus headroom, not typical. Inrush and simultaneous-on conditions are where supplies actually fail.
+
+---
+
+## Wiring and Signal Architecture *(hardware)*
+
+> [!important] The wiring detail is a separate document
+> The block diagram and full signal table live in [[<% project %> - Wiring]] (planning layer). The real schematic and board files live in the repo's `hardware/` (build layer). **This section holds the architectural decisions only** — bus choices, voltage domains, isolation boundaries, connector strategy.
+
+| Decision | Choice | Rationale |
+|----------|--------|-----------|
+| Bus / protocol | | |
+| Voltage domains | | |
+| Isolation boundaries | | |
+| Connector strategy | | |
+| Cable / harness approach | | |
+
+---
+
+## Mechanical Design Notes *(hardware)*
+
+| | |
+|---|---|
+| **Enclosure approach** | *(off-the-shelf / printed / fabricated / none)* |
+| **Mounting** | |
+| **Ingress protection target** | *(IP rating, if any)* |
+| **Thermal path** | *(passive / airflow / heatsink)* |
+| **Serviceability** | *(what has to be reachable without a full teardown)* |
+| **Fasteners / tooling** | |
+
+*Dimensioned sketches, CAD exports, and enclosure datasheets go in `<% project %>/_resources/`.*
+
+---
+
+## Physical Safety *(hardware)*
+
+> [!warning] First-class, not an afterthought
+> Anything that can burn, shock, blind, cut, or catch fire gets an explicit mitigation here — not a line buried in Non-Functional Requirements. If this project involves mains voltage, lithium cells, high-power optics, heat, or moving parts, this section is mandatory before build.
+
+| Hazard | Where it appears | Who's exposed | Mitigation | Verified |
+|--------|-----------------|---------------|------------|----------|
+| *e.g. mains on the driver input* | | *operator / audience / installer* | | [ ] |
+| | | | | [ ] |
+
+### Standing checks
+
+- [ ] Mains-adjacent work: enclosure bonded, strain relief, correctly rated fusing
+- [ ] Lithium cells: protection circuit, charge/discharge limits, no unattended charging
+- [ ] Optical output: exposure limits checked at the closest realistic viewing distance
+- [ ] Thermal: touch-temperature under worst-case duty cycle
+- [ ] Water + power in the same space: separation, drip loops, appropriate ingress rating
+- [ ] Failure mode is *safe* — what happens on power loss, disconnection, or firmware hang
+<%* } %>
+
+---
+
+## Integration Points
 
 ### [Integration Name]
 
 - **Purpose:**
-- **Auth method:**
+- **<%* if (hasHardware && !hasCode) { %>Interface<%* } else { %>Auth method<%* } %>:**
 - **Direction:** inbound / outbound / bidirectional
 - **MVP or Phase 2:**
 - **Failure behavior:**
 - **Notes:**
+<%* if (isOperational) { %>
 
 ---
 
-## 6. What Claude Will Build
+## Work Breakdown Structure *(operational)*
+
+| Work package | Description | Owner | Effort | Depends on |
+|--------------|-------------|-------|--------|------------|
+| | | | | |
+<%* } %>
+<%* if (hasSchedule) { %>
+
+---
+
+## Schedule Outline *(<%* if (hasHardware && isOperational) { %>hardware / operational<%* } else if (hasHardware) { %>hardware<%* } else { %>operational<%* } %>)*
+
+*Milestones with dates. Feeds the Gantt generated at [[<% project %> - 05 Build|Build]].*
+
+| Milestone | Target date | Gate — how we know it's done | Owner |
+|-----------|-------------|------------------------------|-------|
+| | | | |
+<%* if (hasHardware) { %>
+
+> [!tip] Order-lead-time is a first-class schedule item for hardware. A 6-week part on the critical path outranks any amount of build effort — place those orders before the phase that needs them.
+<%* } %>
+<%* } %>
+<%* if (isOperational) { %>
+
+---
+
+## Resource and Delegation Plan *(operational)*
+
+| Resource / Role | Who | Committed? | Cost | Notes |
+|-----------------|-----|-----------|------|-------|
+| | | | | |
+<%* } %>
+<%* if (hasCode) { %>
+
+---
+
+## What Claude Will Build *(software)*
 
 > [!todo] Build Scope
 > *Ordered roughly by dependency.*
@@ -142,7 +314,7 @@ erDiagram
 
 ---
 
-## 7. File / Folder Structure
+## File / Folder Structure *(software)*
 
 ```
 project-root/
@@ -150,10 +322,11 @@ project-root/
 ├── [folder]/          ← [what lives here]
 └── [file]             ← [what this is]
 ```
+<%* } %>
 
 ---
 
-## 8. Open Technical Questions
+## Open Technical Questions
 
 > [!warning] Resolve these before the first build session.
 
@@ -161,7 +334,7 @@ project-root/
 
 ---
 
-## 9. Risk Log
+## Risk Log
 
 | Risk | Likelihood | Impact | Mitigation |
 |------|-----------|--------|------------|
@@ -169,10 +342,10 @@ project-root/
 
 ---
 
-## 10. Spec Sync Check
+## Spec Sync Check
 
 > [!warning] Before declaring Architect complete
-> Any decision made *during* this stage that changes **what** the product does (not just *how* it gets built) must be back-propagated into the [[<% project %> - 03 Functional Spec]]. The Spec is the build-time source of truth — a late decision doesn't excuse a stale Spec.
+> Any decision made *during* this stage that changes **what** the <%* if (isOperational) { %>effort delivers<%* } else { %>product does<%* } %> (not just *how* it gets built) must be back-propagated into the [[<% project %> - 03 Functional Spec]]. The Spec is the build-time source of truth — a late decision doesn't excuse a stale Spec.
 
 ### Decisions Added During Architect
 
@@ -183,10 +356,10 @@ project-root/
 | | | | [ ] |
 
 > [!tip] How to apply
-> - **What changed:** product behavior, edge cases, out-of-scope items, user-visible rules → update the Spec
-> - **What didn't:** stack choices, library picks, file structure, build sequencing → stay here in Architect
+> - **What changed:** product behavior, edge cases, out-of-scope items, user-visible rules<%* if (hasHardware) { %>, measurable physical targets<%* } %> → update the Spec
+> - **What didn't:** <%* if (hasCode) { %>stack choices, library picks, file structure, <%* } %><%* if (hasHardware) { %>part selection, wiring detail, enclosure choices, <%* } %>build sequencing → stay here in Architect
 > - When in doubt: ask whether a future build session reading only the Spec would still be correct. If not, the Spec is stale.
 
 ---
 
-*Architect complete → ==ready for Build handoff==*
+*Architect complete → [[<% project %> - 05 Build]]*

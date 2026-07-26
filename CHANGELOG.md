@@ -18,6 +18,37 @@ Each version corresponds to a git tag and a GitHub Release with release notes.
 
 ---
 
+## [2.0.0] — 2026-07-25
+
+**Breaking.** Projects now declare a `project_type` and the stage templates render conditionally against it. The field is **required** — stage templates refuse to instantiate without it, which is what makes this a MAJOR rather than a MINOR. Existing projects keep working once the field is added to their index note; see *Migrating* below.
+
+Prior versions assumed every project produced software. v2 keeps that path intact and adds three more.
+
+### Added
+
+- **Project types** — `software` · `hardware` · `mixed` · `operational`, declared once on the Project Index and copied to stage docs at creation. Every stage template reads it and renders only the applicable sections; session prompts shift emphasis to match. Documented in `methodology/Workflow Overview.md` § Project Types.
+- **Stage 5 template** (`PDK - 05 Build`) — the handoff stage finally has a template instead of a prose checklist. Generates type-appropriate artifacts: a `CLAUDE.md` body plus `docs/` package for software, build order with order-by dates and a check-in log for hardware, Gantt and deliverable owners for operational. Explicitly **not a tracker** — the Gantt and log are starter shapes to move into a real tool.
+- **Hardware track** — two standalone templates, `PDK - BOM` (parts, sourcing, per-supplier ordering, `bom_snapshot:`/`reviewed:` freshness dates) and `PDK - Wiring` (block diagram, signal table, grounding, connector pinout, safety interlock path). Both sit outside the numbered stages because they churn on their own cadence and outlive the stage docs.
+- **Hardware sections in Architect** — sourcing & verification (confirm every part on the vendor page; mark `UNVERIFIED` rather than guess), datasheet & spec validation against the project's actual operating point, power budget, mechanical design notes, and **physical safety as a first-class section** rather than a line in Non-Functional Requirements.
+- **Measured build phases** — for hardware, the Spec's roadmap replaces soft MVP/Phase-2/3 with P0–Pn, each carrying an exit criterion you can *see or measure*. A phase without a measurable exit is a wish.
+- **Hardware Spec sections** — Hardware Subsystems and Performance Constraints, including an Environmental Envelope. Both carry a "cross-reference rather than duplicate" note: on a mixed project the standard sections often already carry this content.
+- **Fail-fast template validation** — stage templates locate the Project Index, verify it is a project index, and stop with a clear Notice if `project_type` is missing. Prevents a stage doc silently rendering the wrong shape.
+- **Per-project `_resources/` convention** — a folder for source material (datasheets, PDFs, mockups, a `links.md` of external references) that stage sessions can be pointed at. Keeps stage docs scannable and source material verbatim.
+- **Decisions Log entry checklist** — port accumulated decisions from any prior exploration log at Define entry, then a quick-win pass before the hard questions. Includes the `decided` + Open Item pattern for decisions that are directional but not locked.
+- **`pdk_migrated:` frontmatter field** — records the version a doc was *retrofitted to*, distinct from `pdk_version:` which records what it was *authored with*.
+
+### Changed
+
+- **Session prompts reference prior-stage docs by wikilink** instead of asking you to paste them. Any AI that can read vault files reads them directly. Chat-only tools still need docs shared manually.
+- **Architect section headings are unnumbered.** Fixed numbers can't survive conditional rendering — a suppressed section leaves a gap and every downstream number is wrong. Cross-reference Architect sections by name. The Functional Spec keeps its numbered 1–12 spine, which is type-agnostic, and adds conditional sections after it.
+- **`pdk_version:` semantics clarified** — it is stamped at creation and **must never be bumped on an existing doc**. Bumping it during a migration destroys the signal the field exists to provide.
+
+### Migrating from 1.x
+
+Additive, not a rewrite. Per project: add `project_type` to the index note, and add `pdk_migrated: "2.0.0"` — **leave `pdk_version` at whatever the doc was authored with**. Stage docs need no changes unless you want to filter them by type. Don't renumber existing Architect docs to match the new unnumbered convention; cross-references between your project docs will break. Add missing sections rather than restructuring existing ones.
+
+---
+
 ## [1.3.0] — 2026-06-05
 
 Additive release. Two methodology additions grounded in real PDK use — a web-app build and a head-to-head autonomous-build experiment. **No sections removed.**
@@ -81,6 +112,7 @@ Additive release driven by a usage audit across six real projects in the origina
 ---
 
 [Unreleased]: ./
+[2.0.0]: ./
 [1.3.0]: ./
 [1.2.0]: ./
 [1.1.0]: ./
