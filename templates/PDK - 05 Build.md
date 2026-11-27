@@ -30,7 +30,7 @@ await tp.file.rename(project + " - 05 Build");
 title: "<% project %> — Build / Handoff"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: build
 status: in-progress
 project: "<% project %>"
@@ -70,14 +70,44 @@ aliases:
 > [!example] Use this to generate the handoff
 > Generate the build handoff for **<% project %>**. Read [[<% project %>]], [[<% project %> - 03 Functional Spec]], [[<% project %> - 04 Architect]], and [[<% project %> - 02 Decisions Log]].<%* if (hasCode) { %> Produce a `CLAUDE.md` body and a `docs/` folder structure I can drop into a fresh repo — ready to serve as context for a Claude Code session.<%* } %><%* if (hasHardware) { %> Also read [[<% project %> - BOM]] and [[<% project %> - Wiring]]; produce a build-order sequence keyed to the measured phases in the Spec, an order-by date for every long-lead part, and a check-in log starter.<%* } else if (isOperational) { %> Produce a Mermaid Gantt of the milestones, a deliverable-owner table, a check-in log starter, and an action plan with the first 3–5 concrete steps.<%* } %> Flag anything in `<% project %>/_resources/` that should ship with the handoff.
 
+> [!check] Before you start — verify the stages you're handing off
+> Re-read [[<% project %> - 04 Architect]], [[<% project %> - 03 Functional Spec]], and [[<% project %> - 02 Decisions Log]] as they stand now — Architect's Spec Sync Check and Outside Review closed, no Open Items. Then run the **Pre-Handoff Gates** below. The handoff ships whatever the docs say, contradictions included.
+
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts.*
 > -
 
 ---
 
+## Pre-Handoff Gates
+
+> [!warning] A contradiction in the docs is a defect the handoff must not ship
+> A builder that meets two docs disagreeing will silently pick one — and a test it then writes will lock the pick in. Telling the builder "escalate here" in prose doesn't work: at a contradiction the docs *look* complete, so the builder never notices it's at the seam.
+
+### Contradiction Sweep
+
+*Every rule stated in more than one place — Spec tables, Architect, Decisions Log, Key Constraints — must say the same thing. Check each place the rule appears, not just its changelog.*
+
+| Rule | Where it's stated | Agree? | Fix |
+|------|-------------------|--------|-----|
+| | | [ ] | |
+
+### Escalation Seams
+
+*Each decision the builder must **not** make alone gets structure, not a sentence: its own milestone with a human gate, or a marker in the artifact the build cannot proceed past.*
+
+| Seam | Why the builder can't decide it | Structure *(milestone + gate / blocking marker)* | Who decides |
+|------|----------------------------------|----------------------------------------------|-------------|
+| | | | |
+
+*Where money, safety, or law depend on the result, the domain owner supplies **worked examples with expected outputs** before build — the builder consumes them rather than writing its own expected values.*
+
+---
+
 ## Handoff Checklist
 
+- [ ] Contradiction Sweep complete — every row agrees
+- [ ] Every Escalation Seam has structure (milestone + gate, or a blocking marker), not just a sentence
 - [ ] <%* if (hasCode) { %>Repository created<%* } else { %>Execution home chosen (tracker / calendar / shared drive)<%* } %>
 - [ ] Decisions Log, Functional Spec, and Architect doc copied into <%* if (hasCode) { %>`docs/`<%* } else { %>the execution home<%* } %>
 <%* if (hasCode) { %>- [ ] `CLAUDE.md` written at repo root (body below)

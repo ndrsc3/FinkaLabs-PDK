@@ -1,7 +1,7 @@
 ---
 title: PDK Field Notes
-applies_to: PDK v2.0.0
-updated: 2026-07-25
+applies_to: PDK v2.2.0
+updated: 2026-11-26
 tags:
   - pdk
   - methodology

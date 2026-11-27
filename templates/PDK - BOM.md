@@ -23,7 +23,7 @@ await tp.file.rename(project + " - BOM");
 title: "<% project %> — BOM"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: architect
 status: active
 project: "<% project %>"

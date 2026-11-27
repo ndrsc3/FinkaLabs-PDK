@@ -29,7 +29,7 @@ await tp.file.rename(project + " - 01 Explore");
 title: "<% project %> — Explore"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: explore
 status: in-progress
 project: "<% project %>"
@@ -46,7 +46,7 @@ aliases:
 *Stage 1 · Explore Session · <% date %> · Type: `<% projectType %>`*
 
 > [!abstract] How to Use
-> This is a guide for a free-form conversation with Claude — not a form to fill out. Start talking. Use the prompts below to make sure you've covered the important territory. Claude's job in this session is to ask follow-up questions and draw out what's in your head — ==not to organize or evaluate==.
+> This is a guide for a free-form conversation with Claude — not a form to fill out. Start talking. Use the prompts below to make sure you've covered the important territory. Claude's job in this session is to ask follow-up questions and draw out what's in your head — ==not to organize it prematurely==. It may push back on assumptions and bring in outside references, labeled as its own suggestions; you decide what stays.
 >
 > Come in with whatever you have — a name and rough concept, or something more amorphous. Either is fine.
 >
@@ -58,6 +58,9 @@ aliases:
 
 > [!example] Use this to start the session
 > I want to explore an idea for a new project, **<% project %>**. Read [[<% project %>]] for context. I'll describe what I'm thinking, and I'd like you to help me flush it out — ask questions, poke at the edges, and help me figure out what this thing really is. I'm not looking for a spec yet, just exploration.<%* if (hasHardware) { %> This is a hardware project — probe the physical constraints too: power, enclosure, environment, thermal, safety.<%* } else if (isOperational) { %> This is an operational project — probe roles, scheduling, dependencies between people, and what happens when someone doesn't do their part.<%* } %> Source material lives in `<% project %>/_resources/` — read what's relevant directly. Here's what I'm thinking: [start talking]
+
+> [!example]- Dialogue session prompt *(optional — voice or free-form chat)*
+> Let's run **Explore** for **<% project %>** as a dialogue, using the PDK Dialogue Packet. Work the moves — **Draw out** first, then **Challenge** (are we asking the right question? what am I assuming?) and **Widen** (prior art, references, real examples — search the web) — and name the move you're making. One question at a time. Don't organize it yet. When I say we're done: give me the full transcript and a populated `<% project %> - 01 Explore` doc, both silently as files, then ask me the three retro questions. Here's what I'm thinking: [start talking]
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*

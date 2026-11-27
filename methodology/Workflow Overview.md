@@ -1,7 +1,7 @@
 ---
 title: Project Development Workflow Overview
-version: "2.0.0"
-updated: 2026-07-25
+version: "2.2.0"
+updated: 2026-11-26
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # Project Development Workflow Overview
-*Finka Labs Development Methodology · ==v2.0.0==*
+*Finka Labs Development Methodology · ==v2.2.0==*
 
 > [!info] Version history
 > Full changelog lives at `CHANGELOG.md` in the repo root. Pre-canonical observations from active use live in [[Field Notes]] — patterns there get promoted into this doc once they stabilize.
@@ -49,7 +49,7 @@ Every project declares a `project_type` on its index note. Stage templates read 
 
 | Type | For | Adds |
 |------|-----|------|
-| `software` | Apps, tools, services | Tech Stack, Data Model, What Claude Will Build, File Structure, `CLAUDE.md` handoff |
+| `software` | Apps, tools, services | Tech Stack, Data Model, **Trust Boundary**, What Claude Will Build, File Structure, `CLAUDE.md` handoff |
 | `hardware` | PCBs, sensors, physical builds | BOM + Wiring docs, sourcing/verification, datasheet validation, power budget, mechanical, physical safety, measured build phases |
 | `mixed` | Code **and** hardware | Both |
 | `operational` | Events, courses, logistics | Work breakdown, schedule, delegation, deliverable owners |
@@ -97,7 +97,7 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 
 |                 |                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------- |
-| **Mode**        | Free-form conversation with AI — draws out ideas, asks probing questions, finds the edges of the concept |
+| **Mode**        | Free-form conversation with AI — draws out ideas, asks probing questions, finds the edges of the concept. Can run as a spoken dialogue — see [[#Dialogue Mode (added v2.2.0)\|Dialogue Mode]] |
 | **Entry point** | A rough name and concept, or something more amorphous — both are valid                                   |
 | **Output**      | Raw notes, conversation transcript, rough ideas (not polished)                                           |
 | **Done when**   | You can answer "what is this and why does it exist" in ==two sentences without hedging==                 |
@@ -120,7 +120,7 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 
 |               |                                                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **Mode**      | Structured interrogation — AI reviews Explore output and systematically asks every unanswered question                |
+| **Mode**      | Structured interrogation — AI reviews Explore output and systematically asks every unanswered question. Can run as a spoken dialogue — see [[#Dialogue Mode (added v2.2.0)\|Dialogue Mode]] |
 | **Output**    | A completed Decisions Log — every significant question has an explicit answer, or an explicit "deferred — here's why" |
 | **Done when** | No open questions remain that would block writing the spec. Deferred items are acknowledged and parked.               |
 
@@ -165,12 +165,18 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 | **Integrate** | Connect two things that don't natively talk to each other |
 | **Build** | Write from scratch because nothing adequate exists |
 
-→ Templater template: `PDK - 04 Architect`
-
 > [!tip] Design Exploration — a third path beyond Research-Then-Decide *(added v1.3.0)*
 > Some decisions can't be made from research alone — especially aesthetic ones, where *description ≠ experience*. When a key design choice resists a paper decision, don't force it: specify a small **build-to-compare** deliverable. Build 2–3 candidate implementations behind a dev-only surface, view them side by side, and pick from the real thing. List the candidates, the selection criteria, and what happens to the alternatives (often they survive as a builder-playground).
 >
 > Generalizes beyond visuals — animation curves, transition timing, copy voice samples, UX flow variants. Crucially for autonomous builds: a Design Exploration is a legitimate **escalate-to-human** outcome — the builder builds the candidates, the owner picks.
+
+> [!important] Trust Boundary — not skippable *(added v2.1.0, software / mixed)*
+> Architect names every place something less trusted can reach something more trusted, with a **fail-closed rule** and a **refusal test** proven to fail without its guard. The doc names the input each boundary must survive and where its proof lives; the test cases and their mutations live with the code. Architect is the stage most often absorbed into another doc — when it is, the Trust Boundary section **moves with it**, into the Functional Spec at minimum. It is never dropped with the doc.
+
+> [!tip] Outside Review closes the stage *(added v2.1.0)*
+> Before Architect is complete, someone who did not write it reviews it — a fresh AI session given only the stage docs, a different model, or a person. Mechanical checks run first (links, frontmatter, `UNVERIFIED` items), judgment second. The author cannot check their own interpretation; that's the gap a passing test can't close either — a green gate verifies mechanics, never semantics.
+
+→ Templater template: `PDK - 04 Architect`
 
 ---
 
@@ -189,10 +195,38 @@ The Architect doc being complete is the trigger. At handoff:
 4. Update the project index note: set `stage: build`, add `repo` URL to frontmatter, populate **Handoff Notes**
 5. **Set up the build-layer git conventions** *(added v1.3.0)*, so git hygiene is right from day one: a blank `main` (production) + an integration branch + `feature/*` branches, each in its own **git worktree** when working in parallel (one folder per branch, shared `.git` — avoids the clobbering and mid-deploy races of switching branches in a shared checkout); any **build-to-compare / Design Exploration** branches are **preview-only**, and `main` stays blank until a real build is chosen and promoted (a deliberate decision); `.gitignore` tooling output (`.vercel`, `dist`, `node_modules`); set the deploy-linked git author; and guard `prepare`/postinstall hooks so they no-op in CI.
 
+> [!warning] Pre-Handoff Gates *(added v2.1.0)*
+> Before step 1, the Build doc runs two gates. **Contradiction Sweep:** every rule stated in more than one doc must agree — a builder meeting two versions silently picks one, and its tests then lock the pick in. **Escalation Seams:** each decision the builder must not make alone gets *structure* — its own milestone with a human gate, or a blocking marker — never just a sentence telling it to escalate. Where money, safety, or law ride on the result, the domain owner supplies worked examples with expected outputs before build.
+
 > [!warning] The vault's role shifts at handoff
 > Obsidian becomes ==archival==, not active. The repo holds the live build context. If product decisions change during Build, update the Decisions Log here for the record — but the repo's `docs/` is what Claude Code reads.
 
 → Templater template: `PDK - 05 Build`
+
+---
+
+## Dialogue Mode *(added v2.2.0)*
+
+An **optional** way to run **Explore** and **Define**: a free-flowing spoken (or free-typed) conversation with an AI thinking partner, instead of filling a doc at the desk. It's for getting ideas out of your head and stress-testing them while they're still soft — the AI draws out, pushes back, and brings in what the world already knows. Specify and Architect stay at the desk; they're synthesis and research, not conversation.
+
+**Setup is one file.** Give the assistant [[Dialogue Packet]] (as project knowledge, a custom assistant, or a pasted system prompt) — it holds the role, the moves, and the output shapes. Any voice-capable assistant that can search the web works. Each stage template carries a *Dialogue session prompt* to start from.
+
+**The moves** — named aloud by the AI, callable by you at any time:
+
+| Move | Purpose |
+|---|---|
+| **Draw out** | What it is, why it exists, who it's for — no structure yet |
+| **Challenge** | Are we asking the right question? What are we assuming? The hard case |
+| **Widen** | Prior art, references, real-world examples (web search) — labeled as the AI's suggestions |
+| **Converge** | Decisions captured one at a time; "don't know yet" stays `open`, never forced |
+| **Sweep** | "What haven't we asked?" — the closing scan, including how similar systems do it |
+
+Explore leans on Draw out → Challenge → Widen; Define leans on Challenge → Converge → Sweep.
+
+**Each session ends with three things:** the full transcript (the record), the populated stage doc (the structure) — both generated silently, never read aloud — and a **three-question retro** (which move helped, which fell flat, what was missing). File the transcript and doc into the project folder; log retro patterns in [[Field Notes]]. The move list is meant to evolve: a move that keeps paying gets sharper, one that keeps falling flat gets rethought — through the normal promotion rule.
+
+> [!warning] An existing system the AI can't see
+> Dialogue is strong on intent and principles, unreliable on architecture for a system it has no view of — it will confidently propose shapes that don't fit. Give it a short context packet (how the system is built today, hard constraints), or treat every architecture call from the session as provisional until checked at the desk.
 
 ---
 
@@ -221,6 +255,8 @@ Hardware also replaces the soft MVP/Phase-2/3 roadmap with **measured build phas
 > In an AI-assisted build workflow, it serves a second function: it's a **constraint document** that tells Claude *"these things are already decided — don't re-litigate them or suggest alternatives."*
 >
 > The **Key Constraints** section of the index note is a curated distillation of this log — not a copy.
+>
+> **A re-scope never silently drops a `decided` entry** *(added v2.1.0)*. It stays in force or is explicitly superseded — a new entry, the old one marked `superseded` and pointing to it. A decision that just vanishes gets re-litigated.
 
 ---
 
@@ -256,6 +292,9 @@ flowchart TD
     style H fill:#5a4a2a,color:#fff
     style B fill:#2d6a4f,color:#fff
 ```
+
+> [!check] Verify, then advance *(added v2.1.0)*
+> Each stage opens by re-reading the docs it builds on **as they stand now** — not as remembered — and fixing anything stale before starting. Stages 3–5 carry this as a check callout under the session prompt. A stage built on a stale doc inherits its errors: when the next stage trusts the last one's changelog instead of its text, a decision recorded in the log never reaches the spec.
 
 ---
 
@@ -315,7 +354,7 @@ Stamped at creation from the template. Lets you grep across a vault to find docs
 
 ### `pdk_migrated:` (added v2.0.0)
 
-The PDK version a doc was **retrofitted to**, when it was authored under an earlier one. Absent on docs created natively at the current version — so the two fields together answer three distinct questions:
+The PDK version a doc was **retrofitted to**, when it was authored under an earlier one. Absent on docs created natively at the current version — so `pdk_version` and `pdk_migrated` together answer three distinct questions:
 
 | Frontmatter | Means |
 |---|---|
@@ -347,4 +386,4 @@ A migrated doc is **not** the same as a rewritten one. Migration is deliberately
 
 ---
 
-*PDK v2.0.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v2.2.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*

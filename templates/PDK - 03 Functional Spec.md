@@ -29,7 +29,7 @@ await tp.file.rename(project + " - 03 Functional Spec");
 title: "<% project %> — Functional Spec"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: functional-spec
 status: draft
 version: "0.1"
@@ -62,6 +62,9 @@ aliases:
 
 > [!example] Use this to start a Specify session
 > I'm ready to write the Functional Specification for **<% project %>**. Read [[<% project %>]], [[<% project %> - 01 Explore]], and [[<% project %> - 02 Decisions Log]], then synthesize them into a structured Functional Spec following the format below — describe *what* it does, not *how*. Every significant product question should already be answered in the Decisions Log; flag anything that isn't.<%* if (hasHardware) { %> This is a hardware project — the "what" includes measurable physical behavior (timing, brightness, throughput, runtime, environmental range), so state those as numbers with units wherever they're known.<%* } else if (isOperational) { %> This is an operational project — focus on deliverables, milestones, roles, and success criteria rather than software modules.<%* } %> Source material lives in `<% project %>/_resources/` — read what's relevant directly.
+
+> [!check] Before you start — verify the stage you're building on
+> Re-read [[<% project %> - 02 Decisions Log]] as it stands now, not as remembered: Open Items empty or explicitly deferred, and no `decided` entry contradicted by a later one. If it's stale, fix it first — a stage built on a stale doc inherits its errors.
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*

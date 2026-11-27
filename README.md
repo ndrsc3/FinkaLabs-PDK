@@ -4,7 +4,7 @@ A lightweight, opinionated methodology for taking a project from rough idea to b
 
 The PDK lives as a set of Obsidian notes + Templater templates. It gives you a five-stage workflow (Explore → Define → Specify → Architect → Build) where every stage doubles as a context packet you can hand to Claude (or any AI collaborator) at the start of a session.
 
-**Current version:** 2.0.0 — see [CHANGELOG.md](./CHANGELOG.md)
+**Current version:** 2.2.0 — see [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -27,6 +27,7 @@ FinkaLabs-PDK/
 ├── methodology/
 │   ├── README-StartHere.md            ← entry point for users
 │   ├── Workflow Overview.md           ← full methodology, stage detail, philosophy
+│   ├── Dialogue Packet.md             ← upload to a voice AI to run Explore/Define as a dialogue
 │   └── Field Notes.md                 ← living journal of observations from real PDK use
 └── templates/
     ├── PDK - Project Index.md         ← per-project context packet (sets project_type)
@@ -88,7 +89,7 @@ Every instantiated project doc carries a `pdk_version:` field in its frontmatter
 
 1. Read **`README-StartHere.md`** for the install + new-project workflow.
 2. Read **`Workflow Overview.md`** for the full methodology — the five stages, what each one produces, when you're done, and how AI fits into each.
-3. Create your first project: `Projects/[Project Name]/`, run the `PDK - Project Index` template inside it, then run each stage template as you enter that stage.
+3. Create a folder for your first project, run the `PDK - Project Index` template inside it, then run each stage template as you enter that stage.
 
 ---
 
@@ -106,7 +107,7 @@ The **Key Constraints** section of the project index note is a curated distillat
 
 | Stage         | Mode                 | Output                   | Done when                                                                 |
 | ------------- | -------------------- | ------------------------ | ------------------------------------------------------------------------- |
-| **Explore**   | Curious listener     | Raw notes                | You can answer "what is this and why does it exist" in two sentences      |
+| **Explore**   | Thinking partner     | Raw notes                | You can answer "what is this and why does it exist" in two sentences      |
 | **Define**    | Interrogator         | Decisions Log            | No open questions remain that would block writing the spec                |
 | **Specify**   | Synthesizer          | Functional Specification | A developer could start working from this without asking product questions |
 | **Architect** | Researcher/evaluator | Technical Design         | A build session could start without making major architectural decisions  |
@@ -135,4 +136,4 @@ Quick map:
 
 Developed by Finka Labs as an internal methodology, then released to the community.
 
-*PDK v2.0.0*
+*PDK v2.2.0*

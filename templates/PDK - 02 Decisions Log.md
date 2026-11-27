@@ -29,7 +29,7 @@ await tp.file.rename(project + " - 02 Decisions Log");
 title: "<% project %> — Decisions Log"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: decisions-log
 status: active
 project: "<% project %>"
@@ -57,6 +57,8 @@ aliases:
 > - `deferred` — consciously parked for a later phase, with a reason
 > - `open` — not yet resolved, needs attention
 > - `superseded` — changed after being decided; old decision preserved for reference
+>
+> **A re-scope never silently drops a `decided` entry.** It stays in force, or it is explicitly superseded — a new entry, the old one marked `superseded` and pointing to it. A decision that just vanishes gets re-litigated.
 
 ---
 
@@ -64,6 +66,9 @@ aliases:
 
 > [!example] Use this to start a Define session
 > I'm working through the Define stage for **<% project %>**. Read [[<% project %>]] and [[<% project %> - 01 Explore]], then systematically surface every significant open question — edge cases, constraints, integrations, technical assumptions, user roles, out-of-scope items — and help me resolve them one by one. Push back if my answers don't hold up; for each resolution we add an entry here.<%* if (hasHardware) { %> This is a hardware project — press on part availability, tolerances, power budget, enclosure and mounting, environmental rating, and safety, since those lock in early and are expensive to reverse.<%* } else if (isOperational) { %> This is an operational project — focus on roles, scheduling, resource needs, deliverable ownership, and dependencies between people.<%* } %> Source material lives in `<% project %>/_resources/` — read what's relevant directly.
+
+> [!example]- Dialogue session prompt *(optional — voice or free-form chat)*
+> Let's run **Define** for **<% project %>** as a dialogue, using the PDK Dialogue Packet. Here's the current Explore doc and Decisions Log: [paste or attach]. Lead with **Challenge** — are we asking the right question, and what are we assuming? — then **Converge**: surface every open question and resolve them one at a time; "I don't know yet" is a valid answer, logged as `open` or `deferred` with the reason. Bring in references or real examples (**Widen**) when they'd change a decision. Before we stop, **Sweep**: what haven't I asked? Then give me the transcript and the updated `<% project %> - 02 Decisions Log` silently as files, and ask me the three retro questions.
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*

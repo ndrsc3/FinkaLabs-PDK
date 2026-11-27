@@ -30,7 +30,7 @@ await tp.file.rename(project + " - 04 Architect");
 title: "<% project %> — Architect"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: architect
 status: in-progress
 version: "0.1"
@@ -60,6 +60,9 @@ aliases:
 
 > [!example] Use this to start an Architect session
 > I'm working through technical architecture for **<% project %>**. Read [[<% project %>]], [[<% project %> - 03 Functional Spec]], and [[<% project %> - 02 Decisions Log]]. Help me with: build-vs-borrow analysis, <%* if (hasCode && hasHardware) { %>tech stack **and** component selection<%* } else if (hasCode) { %>tech stack selection<%* } else if (hasHardware) { %>component selection and sourcing<%* } else { %>work breakdown and delegation<%* } %> with rationale, <%* if (hasCode) { %>data model sketch, <%* } %><%* if (hasHardware) { %>wiring/signal architecture, power budget, and a physical-safety pass, <%* } %>integration points, and a clear list of what gets built from scratch. Be rigorous — flag anything underspecified rather than filling it in with a plausible guess.<%* if (hasHardware) { %> For any part you propose: fetch and confirm it on the vendor page. If you can't verify it, mark it `UNVERIFIED` — do not invent part numbers, prices, or URLs.<%* } %> Datasheets, vendor pages, and reference material live in `<% project %>/_resources/`.
+
+> [!check] Before you start — verify the stage you're building on
+> Re-read [[<% project %> - 03 Functional Spec]] and [[<% project %> - 02 Decisions Log]] as they stand now: every `decided` entry reflected in the Spec's requirement text (not just its changelog), no Open Items left. If either is stale, fix it first — a stage built on a stale doc inherits its errors.
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*
@@ -264,6 +267,28 @@ erDiagram
 - **MVP or Phase 2:**
 - **Failure behavior:**
 - **Notes:**
+<%* if (hasCode) { %>
+
+---
+
+## Trust Boundary *(software / mixed)*
+
+> [!important] Not skippable
+> Every place where something less trusted can reach something more trusted — a public endpoint, a webhook, a shared token, an agent with tools, an import of outside data, a second user. If Architect is absorbed into another doc, **this section moves with it** (into the Functional Spec at minimum); it is never dropped.
+
+| Boundary | Trusted side | Untrusted side | What may cross | Fail-closed rule | Refusal test |
+|----------|--------------|----------------|----------------|------------------|--------------|
+| *e.g. public form → database* | *API + DB* | *anonymous browser* | *validated form fields only* | *unknown field or missing auth → reject, never default-allow* | *must survive: a post with an extra field · cases in `tests/mutations/form.json`* |
+| | | | | | |
+
+> [!tip] Name the test here; write it with the code
+> The **Refusal test** cell holds the one adversarial input the boundary must survive and where its proof lives. The test cases, and the mutations that prove each test fails without its guard, live in the build repo beside the code (one mutation spec per module), never as lists in this doc. A list here goes stale the day the code changes, and it bloats the spec.
+
+- [ ] Every boundary fails **closed** — an error, a missing credential, or an unknown input is refused, not waved through
+- [ ] Every boundary has a **refusal test** that is proven to fail when the guard is removed
+- [ ] Secrets never cross into logs, URLs, client code, or command-line arguments
+- [ ] Anything an AI agent can do on the trusted side is a closed allowlist, not open access
+<%* } %>
 <%* if (isOperational) { %>
 
 ---
@@ -339,6 +364,17 @@ project-root/
 | Risk | Likelihood | Impact | Mitigation |
 |------|-----------|--------|------------|
 | | Low / Med / High | Low / Med / High | |
+
+---
+
+## Outside Review
+
+> [!important] Before declaring Architect complete
+> A second-opinion pass by a reviewer who did **not** write this doc — a fresh AI session given only the stage docs, a different model, or a person. The author cannot check their own interpretation: a reading baked into the doc reads as correct to whoever wrote it. Run the mechanical checks first (links resolve, frontmatter valid, no `UNVERIFIED` on critical-path items), *then* the judgment review — don't spend a reviewer on what a checker can catch.
+
+| Reviewer | Date | Finding | Disposition |
+|----------|------|---------|-------------|
+| | | | fixed / → Risk Log / → Decisions Log / rejected (why) |
 
 ---
 

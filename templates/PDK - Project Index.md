@@ -23,7 +23,7 @@ await tp.file.rename(project);
 title: "<% project %>"
 type: project
 project_type: <% projectType %>
-pdk_version: "2.0.0"
+pdk_version: "2.2.0"
 stage: explore
 stage_status: in-progress
 status: active

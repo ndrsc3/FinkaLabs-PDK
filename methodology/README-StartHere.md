@@ -1,7 +1,7 @@
 ---
 title: Project Development Kit
-version: "2.0.0"
-updated: 2026-07-25
+version: "2.2.0"
+updated: 2026-11-26
 tags:
   - pdk
   - methodology
@@ -10,7 +10,7 @@ aliases:
 ---
 
 # Project Development Kit — Start Here
-*Finka Labs Methodology · ==v2.0.0==*
+*Finka Labs Methodology · ==v2.2.0==*
 
 For the full methodology, stage detail, and philosophy → [[Workflow Overview]]
 For observations from active use that may evolve the methodology → [[Field Notes]]
@@ -72,6 +72,9 @@ For observations from active use that may evolve the methodology → [[Field Not
 
 → Full stage detail in [[Workflow Overview]]
 
+> [!tip] Rather talk it through? *(v2.2.0)*
+> Explore and Define can run as a spoken **dialogue** with an AI thinking partner that draws you out, pushes back, and brings in outside examples. Upload [[Dialogue Packet]] to the assistant once, then use the *Dialogue session prompt* in each template. → [[Workflow Overview#Dialogue Mode (added v2.2.0)|Dialogue Mode]]
+
 ---
 
 ## Reference Projects
@@ -102,4 +105,4 @@ For observations from active use that may evolve the methodology → [[Field Not
 
 ---
 
-*PDK v2.0.0 · [[Workflow Overview]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v2.2.0 · [[Workflow Overview]] · [CHANGELOG](../CHANGELOG.md)*

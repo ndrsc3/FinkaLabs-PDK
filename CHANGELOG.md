@@ -12,12 +12,38 @@ Each version corresponds to a git tag and a GitHub Release with release notes.
 
 ---
 
-## [Unreleased]
+## [2.2.0] — 2026-11-27
 
-### Added
+Two methodology releases in one: the hardening pass first written as 2.1.0 (never tagged separately), and Dialogue Mode (2.2.0). All additive. Existing projects keep working; see *Migrating* below.
+
+### Added — Dialogue Mode (2.2.0)
+
+- **Dialogue Mode** for Explore and Define (`methodology/Workflow Overview.md`): an optional spoken or free-typed conversation with an AI thinking partner, worked through five named **moves**: Draw out · Challenge · Widen · Converge · Sweep. Each session ends with a transcript, the populated stage doc, and a three-question retro, so the moves themselves can evolve.
+- **`methodology/Dialogue Packet.md`**: one file to upload to any voice-capable assistant. It holds the role, the moves, the Explore and Decisions Log output skeletons, and the closing routine.
+- **Dialogue session prompt** in `PDK - 01 Explore` and `PDK - 02 Decisions Log`, plus a pointer tip in `README-StartHere.md`.
+
+### Added — hardening (2.1.0)
+
+- **Trust Boundary** section in `PDK - 04 Architect` (software / mixed): every place something less trusted can reach something more trusted, each with a fail-closed rule and a named refusal test. The doc names the input each boundary must survive and where its proof lives. The test cases and their mutations live with the code. Not skippable: if Architect is absorbed into another doc, this section moves with it.
+- **Outside Review** in `PDK - 04 Architect`: before the stage closes, someone who didn't write the doc reviews it. Mechanical checks run first, judgment second.
+- **Pre-Handoff Gates** in `PDK - 05 Build`: a **Contradiction Sweep** (every rule stated in more than one doc must agree) and **Escalation Seams** (each decision the builder must not make alone gets a milestone with a human gate or a blocking marker, not a sentence). Where money, safety, or law depend on the result, the domain owner supplies worked examples with expected outputs before build. This came from a build where a contradiction between docs shipped and a test locked the wrong reading in.
+- **Verify, then advance**: Stages 3–5 open with a check callout to re-read the docs they build on as they stand now, and fix anything stale before starting.
+- **No silent drops** in the Decisions Log: a re-scope never removes a `decided` entry; it stays in force or is explicitly `superseded`.
+
+### Added — docs
 
 - **"When to Use It — and When Not To"** in `methodology/README-StartHere.md` — explicit criteria for skipping the kit: you already know what you're building, the project is smaller than the planning, or you only need tracking (PDK ends at planning; it is not a tracker).
 - **Troubleshooting table** in `methodology/README-StartHere.md` — symptom / likely cause / fix for the common instantiation failures: missing index, unset `project_type`, name collisions in the vault-wide lookup, capitalised type values, empty conditional sections, an unconfigured Docs.base, and the hardware-only templates refusing to run.
+
+### Changed
+
+- The Explore session framing now says the AI may push back on assumptions and bring in outside references, labeled as its own suggestions. The old "not to organize or evaluate" becomes "not to organize it prematurely".
+- `software` row of the Project Types table lists Trust Boundary.
+- The Explore and Define **Mode** rows in the Workflow Overview point to Dialogue Mode, and the repo README's Explore mode reads "Thinking partner".
+
+### Migrating from 2.0.x
+
+Nothing breaks. Leave `pdk_version` alone on existing docs. To pick up the new sections, add them by hand or re-instantiate the stage doc. If you do, stamp `pdk_migrated: "2.2.0"` (see *Frontmatter Vocabulary*). For a software project already past Architect, a Trust Boundary table is the one addition worth backfilling.
 
 ---
 
@@ -114,7 +140,7 @@ Additive release driven by a usage audit across six real projects in the origina
 
 ---
 
-[Unreleased]: ./
+[2.2.0]: ./
 [2.0.0]: ./
 [1.3.0]: ./
 [1.2.0]: ./
