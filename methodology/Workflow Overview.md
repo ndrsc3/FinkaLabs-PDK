@@ -1,7 +1,7 @@
 ---
 title: Project Development Workflow Overview
-version: "2.2.0"
-updated: 2026-11-26
+version: "2.3.0"
+updated: 2026-11-29
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # Project Development Workflow Overview
-*Finka Labs Development Methodology · ==v2.2.0==*
+*Finka Labs Development Methodology · ==v2.3.0==*
 
 > [!info] Version history
 > Full changelog lives at `CHANGELOG.md` in the repo root. Pre-canonical observations from active use live in [[Field Notes]] — patterns there get promoted into this doc once they stabilize.
@@ -39,7 +39,7 @@ aliases:
 
 Stage docs use the numbered prefix so filenames are unique across the vault and wikilinks resolve unambiguously. Hardware docs are unnumbered because they aren't stages — they're artifacts that churn on their own cadence and outlive the stage docs.
 
-> [!tip] Templater templates live in the `templates/` folder at the repo root, with the `PDK - ` prefix. Run each template via Templater — it prompts for the project name and renames the file automatically.
+> [!tip] Templater templates live in the `templates/` folder at the repo root, with the `PDK - ` prefix. Run each template via Templater. The Project Index prompts for the name, creates the project folder and moves itself into it. Stage templates find their project from the folder they're in (or ask, from outside a project) and move and rename themselves. Setup: [[README-StartHere#How to Start a New Project|Start Here]].
 
 ---
 
@@ -76,11 +76,38 @@ Every project has an index note (`[Project Name].md`) that travels with the proj
 | **Open Questions**    | Unresolved items not yet in the Decisions Log                       | Ongoing                                      |
 | **Handoff Notes**     | Populated at Build handoff — repo link, context for Claude Code     | At handoff                                   |
 | **Document Registry** | Embedded Bases query — auto-shows all stage docs and their versions | Automatic                                    |
+| **Sub-Projects** *(v2.3.0)* | Inline Bases view of sub-projects, plus *Out of Sub-Project Structure* — only if the project has sub-projects | When the project splits ([[#Sub-Projects (added v2.3.0, provisional)|Sub-Projects]]) |
 
 > [!tip] Loading context for Claude
 > **Quick session:** hand Claude the index note only — Brief, Key Constraints, and Current Focus orient it without reading every doc.
 > **Full session:** hand Claude the index note + the relevant stage doc.
 > **Never** re-explain from scratch — that's what this document prevents.
+
+---
+
+## Sub-Projects *(added v2.3.0, provisional)*
+
+Some projects are too big for one doc tree: a festival with a ticketing app and a lighting rig, a system made of modules that each need their own spec. A **sub-project** is a full PDK project — its own index, stage docs, `_resources/` and `project_type` — whose folder sits inside its parent's folder.
+
+**Creating one.** Run `PDK - Project Index` and pick the parent at the *Parent project?* prompt. The index lands in `[Parent folder]/[Sub-Project Name]/`. Names stay unique vault-wide, sub-projects included.
+
+**Nothing in frontmatter says "sub-project."** The templates read it from the folders: a project is a sub-project when the folder around its own holds a project index. Moving the folder is the only way to change it, so there's no field to fall out of sync.
+
+**What renders differently:**
+
+| Where | Parent project | Sub-project |
+|---|---|---|
+| Project index | **Sub-Projects** view (lists the project indexes in folders below) · *Out of Sub-Project Structure* | a "Sub-project of [[Parent]]" line |
+| 01 Explore | §The Sub-Projects — what splits off, what stays at this level | inherit the parent's Explore framing |
+| 02 Decisions Log | — | the parent's `decided` entries are binding: cite them, don't re-decide them |
+| 03 Functional Spec | — | inherit the parent's constraints |
+| 04 Architect | §Cross-Sub-Project Interfaces — the contracts between sub-projects | the parent's Architect is binding |
+| 05 Build | §Sub-Project Coordination — a roll-up of each sub-project's Build | link this Build from the parent's roll-up |
+
+Parent sections render on every project with a one-line "only if this project has sub-projects" hint; leave them empty otherwise.
+
+> [!warning] Provisional
+> No real project has used sub-projects yet. Expect friction, and log the first real use in [[Field Notes]]. Keep nesting to one level: a parent's Sub-Projects view also lists grandchildren.
 
 ---
 
@@ -386,4 +413,4 @@ A migrated doc is **not** the same as a rewritten one. Migration is deliberately
 
 ---
 
-*PDK v2.2.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v2.3.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*

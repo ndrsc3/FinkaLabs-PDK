@@ -4,7 +4,7 @@ A lightweight, opinionated methodology for taking a project from rough idea to b
 
 The PDK lives as a set of Obsidian notes + Templater templates. It gives you a five-stage workflow (Explore → Define → Specify → Architect → Build) where every stage doubles as a context packet you can hand to Claude (or any AI collaborator) at the start of a session.
 
-**Current version:** 2.2.0 — see [CHANGELOG.md](./CHANGELOG.md)
+**Current version:** 2.3.0 — see [CHANGELOG.md](./CHANGELOG.md)
 
 ---
 
@@ -61,7 +61,7 @@ The PDK is designed to live alongside an Obsidian vault.
 2. Copy the contents of `templates/` into your vault's Templater template folder (wherever you've configured it).
 3. Open `methodology/README-StartHere.md` — that's the entry point for using the methodology.
 
-The templates use Templater's `<%* ... %>` syntax to prompt for a project name and auto-rename themselves on insert. No Templater = no auto-rename, but the templates still work as plain markdown if you fill in the placeholders manually.
+The templates use Templater's `<%* ... %>` syntax: the Project Index prompts for the project and creates its folder, and each stage template finds its project from the folder and moves and renames itself. Without Templater the setup code shows as plain text; delete it and fill in the placeholders by hand.
 
 ---
 
@@ -89,7 +89,7 @@ Every instantiated project doc carries a `pdk_version:` field in its frontmatter
 
 1. Read **`README-StartHere.md`** for the install + new-project workflow.
 2. Read **`Workflow Overview.md`** for the full methodology — the five stages, what each one produces, when you're done, and how AI fits into each.
-3. Create a folder for your first project, run the `PDK - Project Index` template inside it, then run each stage template as you enter that stage.
+3. Run the `PDK - Project Index` template on a new note (it creates the project's folder), then run each stage template as you enter that stage.
 
 ---
 
@@ -136,4 +136,4 @@ Quick map:
 
 Developed by Finka Labs as an internal methodology, then released to the community.
 
-*PDK v2.2.0*
+*PDK v2.3.0*

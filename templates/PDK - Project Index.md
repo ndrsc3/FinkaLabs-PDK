@@ -1,5 +1,47 @@
 <%*
-const project = await tp.system.prompt("Project name");
+// ── PDK host block (Obsidian): create the project folder ────────────────────
+// A standalone project goes in <projectsRoot>/<name>/; a sub-project goes in
+// <parent's folder>/<name>/ (sub-projects are provisional). The note moves
+// itself there; projectFolder is that folder. Project names are
+// unique vault-wide, and the project tag is unique across project indexes.
+const projectsRoot = "Projects";
+const tagMax = 30;
+const isIndex = f => f instanceof tp.obsidian.TFile && f.extension === "md"
+  && app.metadataCache.getFileCache(f)?.frontmatter?.type === "project";
+const sandbox = app.vault.getConfig("newFileLocation") === "folder" ? (app.vault.getConfig("newFileFolderPath") || null) : null;
+const inSandbox = p => sandbox !== null && (p === sandbox || p.startsWith(sandbox + "/"));
+const project = (await tp.system.prompt("Project name"))?.trim();
+if (!project) throw new Error("PDK: cancelled — no project name");
+if (/[\\/:*?"<>|#^\[\]]/.test(project)) {
+  new Notice(`PDK: "${project}" can't be a note name. Avoid \\ / : * ? " < > | # ^ [ ]`, 8000);
+  throw new Error(`PDK: invalid project name — ${project}`);
+}
+const taken = app.vault.getMarkdownFiles()
+  .filter(f => f !== tp.config.target_file && f.basename.toLowerCase() === project.toLowerCase());
+if (taken.length) {
+  new Notice(`PDK: a note named "${project}" already exists (${taken.map(f => f.path).join(", ")}). Project names are unique vault-wide; pick another.`, 10000);
+  throw new Error(`PDK: name taken — ${project}`);
+}
+const indexes = app.vault.getMarkdownFiles().filter(f => isIndex(f) && f !== tp.config.target_file && !inSandbox(f.parent.path))
+  .sort((a, b) => a.basename.localeCompare(b.basename));
+const parentChoice = await tp.system.suggester(
+  ["None — a standalone project", ...indexes.map(f => `Sub-project of ${f.basename}`)],
+  ["none", ...indexes],
+  false,
+  "Parent project?"
+);
+if (!parentChoice) throw new Error("PDK: cancelled — no parent chosen");
+const parentIndex = parentChoice === "none" ? null : parentChoice;
+const isSubProject = parentIndex !== null;
+const parentProject = isSubProject ? parentIndex.basename : "";
+const projectFolder = tp.obsidian.normalizePath(parentIndex ? `${parentIndex.parent.path}/${project}` : `${projectsRoot}/${project}`);
+const target = `${projectFolder}/${project}`;
+const folderIndexes = (app.vault.getAbstractFileByPath(projectFolder)?.children ?? []).filter(isIndex);
+if (folderIndexes.length) {
+  new Notice(`PDK: "${projectFolder}" already holds the project index ${folderIndexes.map(f => f.basename).join(", ")}. One project per folder.`, 10000);
+  throw new Error(`PDK: folder already has a project — ${projectFolder}`);
+}
+// ── end host block ──────────────────────────────────────────────────────────
 const projectType = await tp.system.suggester(
   [
     "Software — apps, tools, services",
@@ -11,19 +53,30 @@ const projectType = await tp.system.suggester(
   false,
   "Project type? (drives which sections every stage doc renders)"
 );
+if (!projectType) throw new Error("PDK: cancelled — no project type");
 const isHardware = projectType === "hardware";
 const isMixed = projectType === "mixed";
 const isOperational = projectType === "operational";
 const hasHardware = isHardware || isMixed;
-const projectTag = project.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const usedTags = new Set(indexes.flatMap(f => [].concat(app.metadataCache.getFileCache(f)?.frontmatter?.tags ?? []).flatMap(t => String(t).split(/[\s,]+/)).map(t => t.replace(/^#/, ""))));
+let projectTag = project.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, tagMax).replace(/-$/, '');
+let tagProblem = "";
+for (;;) {
+  projectTag = (await tp.system.prompt(`Project tag — lowercase-hyphenated, at most ${tagMax} characters${tagProblem}`, projectTag))?.trim();
+  if (!projectTag) throw new Error("PDK: cancelled — no project tag");
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(projectTag)) tagProblem = ` ("${projectTag}" isn't lowercase-hyphenated)`;
+  else if (projectTag.length > tagMax) tagProblem = ` ("${projectTag}" is ${projectTag.length})`;
+  else if (projectTag === "project" || usedTags.has(projectTag)) tagProblem = ` ("${projectTag}" is already used by a project)`;
+  else break;
+}
 const date = tp.date.now("YYYY-MM-DD");
-await tp.file.rename(project);
+await tp.file.move(target);
 -%>
 ---
 title: "<% project %>"
 type: project
 project_type: <% projectType %>
-pdk_version: "2.2.0"
+pdk_version: "2.3.0"
 stage: explore
 stage_status: in-progress
 status: active
@@ -45,6 +98,11 @@ aliases:
 
 > [!abstract] Brief
 > *2–3 sentences. What is this, who is it for, what does it do. Update at each stage transition.*
+<%* if (isSubProject) { %>
+
+> [!info] Sub-project of [[<% parentProject %>]] *(sub-projects are provisional)*
+> This project lives in its parent's folder. The parent's Key Constraints, its [[<% parentProject %> - 02 Decisions Log|Decisions Log]] and the interfaces declared in its [[<% parentProject %> - 04 Architect|Architect]] carry through here: every stage session reads the parent's docs alongside this project's own. This project keeps its own `project_type`.
+<%* } %>
 
 > [!note]- Working Notes
 > *Inline TODOs, rabbit holes, and parked thoughts. Keeps the main doc clean while captures live with the project.*
@@ -94,7 +152,7 @@ aliases:
 *Source material that informs the planning — PDFs, datasheets, images, sketches, exported docs, vendor pages, reference repos. Lives in a `_resources/` folder inside this project's folder.*
 
 ```
-<% project %>/_resources/
+<% projectFolder %>/_resources/
 ```
 
 > [!tip] Convention
@@ -128,6 +186,48 @@ aliases:
 - [[<% project %> - BOM]] — parts, sourcing, verification status, procurement
 - [[<% project %> - Wiring]] — block diagram + signal table (planning layer; EDA schematic lives in the repo's `hardware/`)
 <%* } %>
+
+---
+
+## Sub-Projects
+
+*Only if this project has sub-projects — leave it empty otherwise. Sub-projects are provisional: log the first real use in `methodology/Field Notes.md`.*
+
+A sub-project is a full PDK project — its own index, stage docs, `_resources/` and `project_type` — created from `PDK - Project Index` with this project picked as its parent, so it lands in a folder inside this one. The decomposition is decided in [[<% project %> - 01 Explore|Explore]] (§The Sub-Projects) and recorded in [[<% project %> - 02 Decisions Log|the Decisions Log]]; the contracts between sub-projects live in [[<% project %> - 04 Architect|Architect]] §Cross-Sub-Project Interfaces.
+
+```base
+filters:
+  and:
+    - type == "project"
+    - file.inFolder(this.file.folder)
+    - file.path != this.file.path
+properties:
+  file.name:
+    displayName: Sub-Project
+  project_type:
+    displayName: Type
+  stage:
+    displayName: Stage
+  status:
+    displayName: Status
+  updated:
+    displayName: Updated
+views:
+  - type: table
+    name: Sub-Projects
+    order:
+      - file.name
+      - project_type
+      - stage
+      - status
+      - updated
+```
+
+### Out of Sub-Project Structure
+
+*Workstreams that stay at this level instead of becoming a sub-project: procurement, scheduling, reporting, cross-cutting compliance, one-off coordination with no deliverable of its own.*
+
+-
 
 ---
 

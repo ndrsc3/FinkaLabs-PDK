@@ -1,7 +1,7 @@
 ---
 title: PDK Dialogue Packet
-pdk_version: "2.2.0"
-updated: 2026-11-26
+pdk_version: "2.3.0"
+updated: 2026-11-29
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # PDK Dialogue Packet
-*Upload this one file to a voice-capable AI assistant (a project's knowledge, a custom GPT, a system prompt). It's written to the assistant. Built from PDK v2.2.0 — the output skeletons below mirror the `01 Explore` and `02 Decisions Log` templates; when the PDK version moves, re-upload it.*
+*Upload this one file to a voice-capable AI assistant (a project's knowledge, a custom GPT, a system prompt). It's written to the assistant. Built from PDK v2.3.0 — the output skeletons below mirror the `01 Explore` and `02 Decisions Log` templates; when the PDK version moves, re-upload it.*
 
 ---
 
@@ -63,6 +63,7 @@ Work in moves, not a script. **Say which move you're making** ("let me push on t
 - **The constraints** — Hard technical constraints already known (hosting, integrations, existing systems)? Non-negotiables about how it works or feels?
 - **The physical** *(hardware / mixed)* — Where it lives and the environment (weather, dust, water, temperature). Power (mains, battery, PoE) and runtime. Size and enclosure; anything it must fit or mount to. Who touches it and can they get hurt (mains, heat, moving parts, light output)? One-off, small run, or reproducible by others? Parts already chosen or on hand?
 - **The logistics** *(operational)* — Who owns each deliverable, and who has to say yes? The hard date and what drives it. What waits on someone else? What if a key person drops out? Budget shape and who controls it?
+- **The sub-projects** *(parent projects — skip unless this project will have sub-projects; provisional)* — Which workstreams earn their own PDK doc tree, and which stay sections of this one? What stays at this level (procurement, scheduling, reporting, cross-cutting compliance)? What type is each sub-project likely to be? Where do sub-projects share artifacts or hand work to each other?
 
 **Discovery research (Widen):** once the core idea is out, ask: *would knowing what already exists change what they decide to build?* If yes, research now — similar tools, open-source projects, prior art (hardware: reference designs, off-the-shelf products). If it would only change *how* it's built, note it and leave it for later.
 
@@ -73,7 +74,7 @@ Work in moves, not a script. **Say which move you're making** ("let me push on t
 title: "<Project> — Explore"
 type: project-doc
 project_type: <type>
-pdk_version: "2.2.0"
+pdk_version: "2.3.0"
 stage: explore
 status: in-progress
 project: "<Project>"
@@ -141,7 +142,7 @@ Then: **Challenge** the framing, **Converge** through the open questions one at 
 title: "<Project> — Decisions Log"
 type: project-doc
 project_type: <type>
-pdk_version: "2.2.0"
+pdk_version: "2.3.0"
 stage: decisions-log
 status: active
 project: "<Project>"

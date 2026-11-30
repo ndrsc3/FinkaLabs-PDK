@@ -12,6 +12,38 @@ Each version corresponds to a git tag and a GitHub Release with release notes.
 
 ---
 
+## [2.3.0] — 2026-11-29
+
+Projects now place themselves, and a large project can split into **sub-projects**. All additive: no new required fields, and existing projects keep working; see *Migrating* below.
+
+### Added
+
+- **Sub-projects** *(provisional)*: a sub-project is a full PDK project whose folder sits inside its parent's. Pick the parent when you create the index; nothing extra goes in frontmatter, since sub-project status is read from the folders. Parents get a Sub-Projects view on the index, §The Sub-Projects in Explore, §Cross-Sub-Project Interfaces in Architect and §Sub-Project Coordination in Build. Sub-projects get a callout in each stage doc pointing at the parent's binding decisions. Documented in `methodology/Workflow Overview.md` § Sub-Projects. Untested on a real project yet: reports of the first real use are welcome.
+- **The Project Index creates its own folder.** Run it on a new note anywhere: it asks for the name, the parent project (or none), the type and the project tag, then creates the folder and moves itself in. The projects folder is one line at the top of the template (`projectsRoot`, default `Projects`).
+- **Project tag prompt** on the Project Index, defaulting to the name in lowercase-hyphenated form and capped at 30 characters, so a long project name can carry a short tag. Stage docs read the tag from the index.
+- **One-time Obsidian setup** and **"How a stage doc finds its project"** in `methodology/README-StartHere.md`, plus troubleshooting rows for the new messages.
+
+### Changed
+
+- **Stage templates find their project from the folder**, not from a typed name: they walk up to the nearest folder holding a project index, so a doc in a project subfolder finds it too. A note created in your new-notes inbox, or outside any project, gets a list of projects to pick from. Each template then moves and renames itself into the project folder in one step, and stops before moving if that file already exists. The project-name prompt is gone.
+- **Names stay unique:** the Project Index refuses a name already used by any note in the vault, and allows one project per folder.
+- **Resource paths follow the project's folder**, so a sub-project's `_resources/` links resolve.
+- **The new-notes inbox is read from your settings**: only when new notes go to a folder (Settings → Files and links) is that folder skipped by the project lookup. No folder name is assumed.
+
+### Fixed
+
+- `PDK - 04 Architect` § Schedule Outline had a "hardware / operational" label branch that could never render (a project has one type).
+
+### Not in this release
+
+Two proposals are open for anyone who needs them: [team projects](https://github.com/ndrsc3/FinkaLabs-PDK/issues/1) and [an HTML edition](https://github.com/ndrsc3/FinkaLabs-PDK/issues/2) for using the PDK without Obsidian.
+
+### Migrating from 2.2.x
+
+Nothing breaks. Leave `pdk_version` alone on existing docs. Re-copy the templates. A stage doc now finds its project by folder, so keep each project's index in the project's own folder (one index per folder), the way the setup steps always laid it out. Stage docs read the project tag as the index's **first tag other than `project`**, so keep the project's own tag ahead of any other tags on the index.
+
+---
+
 ## [2.2.0] — 2026-11-27
 
 Two methodology releases in one: the hardening pass first written as 2.1.0 (never tagged separately), and Dialogue Mode (2.2.0). All additive. Existing projects keep working; see *Migrating* below.
@@ -140,6 +172,7 @@ Additive release driven by a usage audit across six real projects in the origina
 
 ---
 
+[2.3.0]: ./
 [2.2.0]: ./
 [2.0.0]: ./
 [1.3.0]: ./

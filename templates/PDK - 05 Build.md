@@ -1,15 +1,57 @@
 <%*
-const project = await tp.system.prompt("Project name");
-const indexFile = tp.file.find_tfile(project);
+// ── PDK host block (Obsidian): find this document's project ─────────────────
+// The project is the nearest folder, from here up, holding a `type: project`
+// index note. The new-notes folder (Settings → Files and links, when new notes
+// go to a folder) and everything under it never count; if nothing is found,
+// you pick the project from a list.
+// Sub-projects (provisional): a project is a sub-project when the folder
+// enclosing its folder holds a project index, the parent. projectFolder is the
+// index note's folder; resource paths below are built from it.
+const isIndex = f => f instanceof tp.obsidian.TFile && f.extension === "md"
+  && app.metadataCache.getFileCache(f)?.frontmatter?.type === "project";
+const sandbox = app.vault.getConfig("newFileLocation") === "folder" ? (app.vault.getConfig("newFileFolderPath") || null) : null;
+const inSandbox = p => sandbox !== null && (p === sandbox || p.startsWith(sandbox + "/"));
+let indexFile = null;
+for (let folder = app.vault.getAbstractFileByPath(tp.file.folder(true)); folder && !inSandbox(folder.path); folder = folder.parent) {
+  const found = (folder.children ?? []).filter(isIndex);
+  if (found.length > 1) {
+    new Notice(`PDK: "${folder.path}" holds ${found.length} project index notes (${found.map(f => f.basename).join(", ")}). Keep one per folder.`, 10000);
+    throw new Error(`PDK: several project indexes in ${folder.path}`);
+  }
+  if (found.length === 1) { indexFile = found[0]; break; }
+}
 if (!indexFile) {
-  new Notice(`PDK: project index note "${project}" not found. Create it from "PDK - Project Index" first.`, 8000);
-  throw new Error(`PDK: project index not found — ${project}`);
+  const all = app.vault.getMarkdownFiles().filter(f => isIndex(f) && !inSandbox(f.parent.path))
+    .sort((a, b) => a.basename.localeCompare(b.basename));
+  if (!all.length) {
+    new Notice(`PDK: no project index found. Create one from "PDK - Project Index" first.`, 8000);
+    throw new Error("PDK: no project index in the vault");
+  }
+  indexFile = await tp.system.suggester(all.map(f => f.basename), all, false, "Which project is this document for?");
+  if (!indexFile) throw new Error("PDK: cancelled — no project chosen");
 }
+const project = indexFile.basename;
 const fm = app.metadataCache.getFileCache(indexFile)?.frontmatter ?? {};
-if (fm.type !== "project") {
-  new Notice(`PDK: "${project}" is not a project index note (frontmatter type must be "project").`, 8000);
-  throw new Error(`PDK: not a project index — ${project}`);
+const projectTag = [].concat(fm.tags ?? []).flatMap(t => String(t).split(/[\s,]+/)).map(t => t.replace(/^#/, "")).find(t => t && t !== "project");
+if (!projectTag) {
+  new Notice(`PDK: "${project}" has no project tag. Its frontmatter tags must list "project", then the project's own tag.`, 8000);
+  throw new Error(`PDK: project tag missing — ${project}`);
 }
+const projectFolder = indexFile.parent.path;
+const enclosing = indexFile.parent.parent;
+const parentIndexes = enclosing && !inSandbox(enclosing.path) ? (enclosing.children ?? []).filter(isIndex) : [];
+if (parentIndexes.length > 1) {
+  new Notice(`PDK: "${enclosing.path}" holds ${parentIndexes.length} project index notes (${parentIndexes.map(f => f.basename).join(", ")}), so the parent of "${project}" is ambiguous. Keep one per folder.`, 10000);
+  throw new Error(`PDK: several project indexes in ${enclosing.path}`);
+}
+const isSubProject = parentIndexes.length === 1;
+const parentProject = isSubProject ? parentIndexes[0].basename : "";
+const target = tp.obsidian.normalizePath(`${projectFolder}/${project} - 05 Build`);
+if (tp.config.target_file.path !== target + ".md" && app.vault.getAbstractFileByPath(target + ".md")) {
+  new Notice(`PDK: "${target}.md" already exists. Open it instead, or rename it first.`, 8000);
+  throw new Error(`PDK: target exists — ${target}.md`);
+}
+// ── end host block ──────────────────────────────────────────────────────────
 const projectType = fm.project_type;
 if (!projectType) {
   new Notice(`PDK: project_type missing from "${project}". Set it in the index frontmatter (software | hardware | mixed | operational) before instantiating stage docs.`, 8000);
@@ -22,15 +64,14 @@ const isOperational = projectType === "operational";
 const hasCode = isSoftware || isMixed;
 const hasHardware = isHardware || isMixed;
 const hasSchedule = hasHardware || isOperational;
-const projectTag = project.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const date = tp.date.now("YYYY-MM-DD");
-await tp.file.rename(project + " - 05 Build");
+if (tp.config.target_file.path !== target + ".md") await tp.file.move(target);
 -%>
 ---
 title: "<% project %> — Build / Handoff"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.2.0"
+pdk_version: "2.3.0"
 stage: build
 status: in-progress
 project: "<% project %>"
@@ -52,6 +93,11 @@ aliases:
 > Stage 5 is the **handoff moment** — the defined boundary between the vault (planning layer) and <%* if (hasCode) { %>the repository (build layer)<%* } else { %>execution (build layer)<%* } %>. It generates the artifacts appropriate to this project's type, then PDK steps back.
 >
 > ==This is not a tracker.== The Gantt and check-in log below are *starter shapes* — maintain them in whatever tool actually fits, not here. The vault becomes archival at handoff; if decisions change during build, record them in [[<% project %> - 02 Decisions Log]] for posterity, but the live context lives <%* if (hasCode) { %>in the repo's `docs/`<%* } else { %>wherever execution is being run<%* } %>.
+<%* if (isSubProject) { %>
+
+> [!info] Sub-project of [[<% parentProject %>]]: this Build rolls up into the parent's *(sub-projects are provisional)*
+> Link this doc from [[<% parentProject %> - 05 Build]] §Sub-Project Coordination, and honor every hand-off contract declared in [[<% parentProject %> - 04 Architect]] §Cross-Sub-Project Interfaces. A hand-off date that slips here is reported in the parent's roll-up.
+<%* } %>
 
 | | |
 |---|---|
@@ -61,14 +107,14 @@ aliases:
 | **Decisions Log** | [[<% project %> - 02 Decisions Log]] |
 <%* if (hasHardware) { %>| **BOM** | [[<% project %> - BOM]] |
 | **Wiring** | [[<% project %> - Wiring]] |
-<%* } %>| **Resources** | `<% project %>/_resources/` |
+<%* } %>| **Resources** | `<% projectFolder %>/_resources/` |
 
 ---
 
 ## Session Prompt
 
 > [!example] Use this to generate the handoff
-> Generate the build handoff for **<% project %>**. Read [[<% project %>]], [[<% project %> - 03 Functional Spec]], [[<% project %> - 04 Architect]], and [[<% project %> - 02 Decisions Log]].<%* if (hasCode) { %> Produce a `CLAUDE.md` body and a `docs/` folder structure I can drop into a fresh repo — ready to serve as context for a Claude Code session.<%* } %><%* if (hasHardware) { %> Also read [[<% project %> - BOM]] and [[<% project %> - Wiring]]; produce a build-order sequence keyed to the measured phases in the Spec, an order-by date for every long-lead part, and a check-in log starter.<%* } else if (isOperational) { %> Produce a Mermaid Gantt of the milestones, a deliverable-owner table, a check-in log starter, and an action plan with the first 3–5 concrete steps.<%* } %> Flag anything in `<% project %>/_resources/` that should ship with the handoff.
+> Generate the build handoff for **<% project %>**. Read [[<% project %>]], [[<% project %> - 03 Functional Spec]], [[<% project %> - 04 Architect]], and [[<% project %> - 02 Decisions Log]].<%* if (hasCode) { %> Produce a `CLAUDE.md` body and a `docs/` folder structure I can drop into a fresh repo — ready to serve as context for a Claude Code session.<%* } %><%* if (hasHardware) { %> Also read [[<% project %> - BOM]] and [[<% project %> - Wiring]]; produce a build-order sequence keyed to the measured phases in the Spec, an order-by date for every long-lead part, and a check-in log starter.<%* } else if (isOperational) { %> Produce a Mermaid Gantt of the milestones, a deliverable-owner table, a check-in log starter, and an action plan with the first 3–5 concrete steps.<%* } %> Flag anything in `<% projectFolder %>/_resources/` that should ship with the handoff.
 
 > [!check] Before you start — verify the stages you're handing off
 > Re-read [[<% project %> - 04 Architect]], [[<% project %> - 03 Functional Spec]], and [[<% project %> - 02 Decisions Log]] as they stand now — Architect's Spec Sync Check and Outside Review closed, no Open Items. Then run the **Pre-Handoff Gates** below. The handoff ships whatever the docs say, contradictions included.
@@ -180,7 +226,7 @@ All docs in `docs/` are authoritative. Read in order:
 | [[<% project %> - 03 Functional Spec]] | `docs/functional-spec.md` |
 | [[<% project %> - 04 Architect]] | `docs/architecture.md` |
 
-*Review `<% project %>/_resources/` and copy anything execution needs (API specs, reference diagrams, sample data) into `docs/resources/`. Skip vault-only material — in-progress sketches, raw photos, links nobody will reopen.*
+*Review `<% projectFolder %>/_resources/` and copy anything execution needs (API specs, reference diagrams, sample data) into `docs/resources/`. Skip vault-only material — in-progress sketches, raw photos, links nobody will reopen.*
 
 ---
 
@@ -255,6 +301,18 @@ gantt
 |-------------|-------|-------------|---------------------|
 | | | | [ ] |
 <%* } %>
+
+---
+
+## Sub-Project Coordination *(parent projects)*
+
+*Only if this project has sub-projects — leave it empty otherwise. Sub-projects are provisional.*
+
+*The parent's handoff is a coordination roll-up: where each sub-project stands, its own Build, and the hand-off contracts from [[<% project %> - 04 Architect|Architect]] §Cross-Sub-Project Interfaces confirmed with dates. Each sub-project produces its own type-appropriate Build in its own folder.*
+
+| Sub-project | Stage | Build doc | Hand-offs confirmed | Next milestone |
+|-------------|-------|-----------|---------------------|----------------|
+| | | | [ ] | |
 
 ---
 
