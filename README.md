@@ -1,139 +1,105 @@
 # Finka Labs — Project Development Kit (PDK)
 
-A lightweight, opinionated methodology for taking a project from rough idea to buildable spec — designed for **operators building with AI**.
+A lightweight method for taking a project from rough idea to buildable plan, designed for **people building with AI**.
 
-The PDK lives as a set of Obsidian notes + Templater templates. It gives you a five-stage workflow (Explore → Define → Specify → Architect → Build) where every stage doubles as a context packet you can hand to Claude (or any AI collaborator) at the start of a session.
+The PDK is a set of Obsidian notes and Templater templates. It walks a project through five stages, and every stage doc doubles as a context packet you hand to Claude (or any AI collaborator) at the start of a session. You never re-explain the project from scratch, and the AI works from decisions you've already made.
 
-**Current version:** 2.3.0 — see [CHANGELOG.md](./CHANGELOG.md)
-
----
-
-## Why this exists
-
-AI collaborators have no memory between sessions. The PDK turns project documentation into a **persistent context layer** — so you never re-explain the project from scratch, and the AI always works from current, curated constraints.
-
-It also enforces a clean handoff: the Obsidian vault is the **planning layer** (Explore → Architect). The code repository is the **build layer**. The boundary between them is a defined moment, not a blur.
+**Current version:** 2.3.0 · [CHANGELOG](./CHANGELOG.md) · [Latest release](../../releases/latest)
 
 ---
 
-## What's in this kit
+## The five stages
+
+| Stage | The AI acts as | You end with | Done when |
+|---|---|---|---|
+| **1 Explore** | Thinking partner | Raw notes | You can say what this is and why it exists in two sentences |
+| **2 Define** | Interrogator | Decisions Log | No open question blocks writing the spec |
+| **3 Specify** | Synthesizer | Functional Spec | A builder could start without asking product questions |
+| **4 Architect** | Researcher | Technical design | A build session could start without major architecture decisions |
+| **5 Build** | Generator | Handoff package | The first 3–5 build steps are concrete enough to start |
+
+The **Decisions Log** runs through every stage. To the AI it's a constraint document: these things are decided, don't reopen them. The project index's **Key Constraints** distills it into the most important page in the kit.
+
+Obsidian is the **planning layer** (Explore → Architect). The build happens elsewhere: in a code repo, on the bench, or on the calendar. Stage 5 is the handoff between the two.
+
+---
+
+## Project types
+
+Each project picks one type when it's created. The stage templates then show only the sections that apply.
+
+| Type | For | What it adds |
+|---|---|---|
+| `software` | Apps, tools, services | Tech stack, data model, trust boundary, file structure, a `CLAUDE.md` handoff for the repo |
+| `hardware` | PCBs, sensors, physical builds | BOM and Wiring docs, sourcing checks, power budget, mechanical and safety sections, measured build phases |
+| `mixed` | Code and hardware together | Both of the above |
+| `operational` | Events, courses, logistics, people | Work breakdown, schedule, delegation, deliverable owners, a Gantt chart |
+
+`software` is the most tested path. `hardware`, `mixed` and `operational` are newer, so expect to adapt them, and tell us what you change.
+
+**Sub-projects** *(new in 2.3.0, a trial)*: a large project can split into smaller projects inside its folder. Each keeps its own type and stage docs, and inherits the parent's constraints and decisions.
+
+---
+
+## Quick start
+
+**You need:** [Obsidian](https://obsidian.md/) with the [Templater](https://github.com/SilentVoid13/Templater) plugin. [Bases](https://help.obsidian.md/Plugins/Bases) (a core plugin) is optional; it adds a per-project document table.
+
+1. Copy `templates/` into your vault's Templater template folder.
+2. Read `methodology/README-StartHere.md` for setup and the new-project walkthrough.
+3. Create a note and run **`PDK - Project Index`** on it. It asks for a name, a parent project (or none), a type and a tag, then creates the project's folder and moves itself there.
+4. As you reach each stage, create a note inside the project folder and run that stage's template. It finds the project from the folder, then names and files itself.
+
+Without Templater, the setup code at the top of each template shows as plain text. Delete it and fill in the placeholders by hand.
+
+For the full method, with what each stage produces and how the AI fits in, read `methodology/Workflow Overview.md`. To run Explore or Define as a spoken conversation, upload `methodology/Dialogue Packet.md` to a voice AI.
+
+---
+
+## What's in the kit
 
 ```
-FinkaLabs-PDK/
-├── README.md                          ← you are here
-├── CHANGELOG.md                       ← version history
-├── CONTRIBUTING.md                    ← how to propose changes
-├── LICENSE                            ← MIT
-├── methodology/
-│   ├── README-StartHere.md            ← entry point for users
-│   ├── Workflow Overview.md           ← full methodology, stage detail, philosophy
-│   ├── Dialogue Packet.md             ← upload to a voice AI to run Explore/Define as a dialogue
-│   └── Field Notes.md                 ← living journal of observations from real PDK use
-└── templates/
-    ├── PDK - Project Index.md         ← per-project context packet (sets project_type)
-    ├── PDK - 01 Explore.md            ← Stage 1: get it out of your head
-    ├── PDK - 02 Decisions Log.md      ← Stage 2: resolve every open question
-    ├── PDK - 03 Functional Spec.md    ← Stage 3: what the product does
-    ├── PDK - 04 Architect.md          ← Stage 4: how it gets built
-    ├── PDK - 05 Build.md              ← Stage 5: generate the handoff, then exit
-    ├── PDK - BOM.md                   ← hardware / mixed: parts, sourcing, ordering
-    ├── PDK - Wiring.md                ← hardware / mixed: block diagram + signal table
-    └── Project Docs.base              ← Bases view template (manual copy)
+methodology/
+  README-StartHere.md     setup and first project
+  Workflow Overview.md    the full method
+  Dialogue Packet.md      run Explore/Define as a voice dialogue
+  Field Notes.md          format for logging what works and what doesn't
+templates/
+  PDK - Project Index     the project's home page; sets its type
+  PDK - 01 Explore … 05 Build
+  PDK - BOM, PDK - Wiring hardware and mixed projects only
+  Project Docs.base       document table (copy by hand)
 ```
-
-**Project types.** As of v2.0.0 each project declares a `project_type` — `software`, `hardware`, `mixed`, or `operational` — and the stage templates render only the sections that apply. The BOM and Wiring templates appear only for hardware and mixed projects.
-
----
-
-## Installation
-
-The PDK is designed to live alongside an Obsidian vault.
-
-### Prerequisites
-
-- [Obsidian](https://obsidian.md/)
-- [Templater](https://github.com/SilentVoid13/Templater) community plugin
-- (Optional) [Bases](https://help.obsidian.md/Plugins/Bases) — core plugin, enables the per-project document registry
-
-### Setup
-
-1. Read the methodology docs in-place from this repo, or copy the `methodology/` folder into your vault under whatever name you prefer.
-2. Copy the contents of `templates/` into your vault's Templater template folder (wherever you've configured it).
-3. Open `methodology/README-StartHere.md` — that's the entry point for using the methodology.
-
-The templates use Templater's `<%* ... %>` syntax: the Project Index prompts for the project and creates its folder, and each stage template finds its project from the folder and moves and renames itself. Without Templater the setup code shows as plain text; delete it and fill in the placeholders by hand.
 
 ---
 
 ## Staying up to date
 
-If you want to track upstream PDK updates cleanly (rather than re-copying folders each release), use `git subtree`:
+Every doc records the `pdk_version` it was created from, so you can always see which docs came from older templates. To pull updates without re-copying, vendor the kit with `git subtree`:
 
 ```bash
-# First-time setup, from the root of your vault repo:
-git subtree add --prefix=pdk https://github.com/ndrsc3/FinkaLabs-PDK main --squash
-
-# Later, to pull in upstream changes:
-git subtree pull --prefix=pdk https://github.com/ndrsc3/FinkaLabs-PDK main --squash
+git subtree add  --prefix=pdk https://github.com/ndrsc3/FinkaLabs-PDK main --squash   # once
+git subtree pull --prefix=pdk https://github.com/ndrsc3/FinkaLabs-PDK main --squash   # each release
 ```
-
-This vendors the kit under `pdk/` in your vault and gives you a clean upgrade path. Customize templates locally if you want — your changes survive subtree pulls (with normal merge resolution on conflicts).
-
-### Knowing which version your projects are on
-
-Every instantiated project doc carries a `pdk_version:` field in its frontmatter, stamped at creation. Grep across your vault to find docs created from older template versions and decide whether to migrate them.
-
----
-
-## How to use it
-
-1. Read **`README-StartHere.md`** for the install + new-project workflow.
-2. Read **`Workflow Overview.md`** for the full methodology — the five stages, what each one produces, when you're done, and how AI fits into each.
-3. Run the `PDK - Project Index` template on a new note (it creates the project's folder), then run each stage template as you enter that stage.
-
----
-
-## Philosophy
-
-> Documentation here serves two purposes simultaneously: capturing product thinking *and* providing context to an AI collaborator who has no memory between sessions.
-
-The **Decisions Log** is the connective tissue across all stages. It starts being populated during Explore, gets completed during Define, informs the Spec, and travels with the project into Build. In an AI workflow it doubles as a **constraint document** — telling the AI *"these things are already decided — don't re-litigate them."*
-
-The **Key Constraints** section of the project index note is a curated distillation of that log — the highest-leverage artifact in the entire workflow.
-
----
-
-## Stages at a glance
-
-| Stage         | Mode                 | Output                   | Done when                                                                 |
-| ------------- | -------------------- | ------------------------ | ------------------------------------------------------------------------- |
-| **Explore**   | Thinking partner     | Raw notes                | You can answer "what is this and why does it exist" in two sentences      |
-| **Define**    | Interrogator         | Decisions Log            | No open questions remain that would block writing the spec                |
-| **Specify**   | Synthesizer          | Functional Specification | A developer could start working from this without asking product questions |
-| **Architect** | Researcher/evaluator | Technical Design         | A build session could start without making major architectural decisions  |
-| **Build**     | Generator            | Type-specific handoff    | The artifacts exist and the first 3–5 steps are concrete enough to start  |
 
 ---
 
 ## Contributing
 
-The PDK is meant to evolve. See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to propose changes, the versioning rules, and the PR checklist.
+The PDK grows from real use. See [CONTRIBUTING.md](./CONTRIBUTING.md) for versioning and the PR checklist.
 
-Quick map:
-- **Methodology questions** → open a [Discussion](../../discussions)
-- **Bugs in a template** → file an Issue with the *Template bug* template
-- **Methodology additions** → file an Issue with the *Stage gap* template first, then PR
+- **Questions and ideas** → [Discussions](../../discussions)
+- **A template bug** → an Issue, using the *Template bug* template
+- **A missing piece of the method** → an Issue using the *Stage gap* template, then a PR
 
----
-
-## License
-
-[MIT](./LICENSE). Use it, fork it, adapt it.
+Open proposals: [team projects](../../issues/1) · [an HTML edition that runs without Obsidian](../../issues/2).
 
 ---
 
 ## Credits
 
-Developed by Finka Labs as an internal methodology, then released to the community.
+Developed by Finka Labs as an internal methodology, then released to the community. The operational project type and the sub-project pattern started in [Gaetano Evangelista's fork](https://github.com/PlayWeird/pdk).
+
+[MIT](./LICENSE). Use it, fork it, adapt it.
 
 *PDK v2.3.0*
