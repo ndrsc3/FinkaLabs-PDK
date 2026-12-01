@@ -98,7 +98,7 @@ Open proposals: [team projects](../../issues/1) · [an HTML edition that runs wi
 
 ## Credits
 
-Developed by Finka Labs as an internal methodology, then released to the community. The operational project type and the sub-project pattern started in [Gaetano Evangelista's fork](https://github.com/PlayWeird/pdk).
+Initially developed by ndrsc3 for Finka Labs as an internal methodology, then released to the community. The operational project type and the sub-project pattern started in [Gaetano Evangelista's fork](https://github.com/PlayWeird/pdk).
 
 [MIT](./LICENSE). Use it, fork it, adapt it.
 
