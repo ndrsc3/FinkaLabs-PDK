@@ -1,7 +1,7 @@
 ---
 title: Project Development Workflow Overview
-version: "2.3.0"
-updated: 2026-11-29
+version: "2.3.1"
+updated: 2026-12-17
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # Project Development Workflow Overview
-*Finka Labs Development Methodology · ==v2.3.0==*
+*Finka Labs Development Methodology · ==v2.3.1==*
 
 > [!info] Version history
 > Full changelog lives at `CHANGELOG.md` in the repo root. Pre-canonical observations from active use live in [[Field Notes]] — patterns there get promoted into this doc once they stabilize.
@@ -413,4 +413,4 @@ A migrated doc is **not** the same as a rewritten one. Migration is deliberately
 
 ---
 
-*PDK v2.3.0 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v2.3.1 · [[README-StartHere|Back to Start Here]] · [CHANGELOG](../CHANGELOG.md)*

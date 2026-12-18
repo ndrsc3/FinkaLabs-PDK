@@ -76,7 +76,7 @@ await tp.file.move(target);
 title: "<% project %>"
 type: project
 project_type: <% projectType %>
-pdk_version: "2.3.0"
+pdk_version: "2.3.1"
 stage: explore
 stage_status: in-progress
 status: active

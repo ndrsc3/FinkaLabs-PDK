@@ -64,7 +64,7 @@ if (tp.config.target_file.path !== target + ".md") await tp.file.move(target);
 title: "<% project %> — BOM"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.3.0"
+pdk_version: "2.3.1"
 stage: architect
 status: active
 project: "<% project %>"

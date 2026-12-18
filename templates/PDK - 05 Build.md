@@ -71,7 +71,7 @@ if (tp.config.target_file.path !== target + ".md") await tp.file.move(target);
 title: "<% project %> — Build / Handoff"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.3.0"
+pdk_version: "2.3.1"
 stage: build
 status: in-progress
 project: "<% project %>"
@@ -189,8 +189,8 @@ Entrypoint for a Claude Code session building <% project %>.
 
 All docs in `docs/` are authoritative. Read in order:
 
-1. `docs/decisions-log.md` — **constraint document.** Do not re-litigate decided items.
-2. `docs/functional-spec.md` — what to build.
+1. `docs/decisions.md` — **constraint document.** Do not re-litigate decided items.
+2. `docs/spec.md` — what to build.
 3. `docs/architecture.md` — how to build it.
 
 ## Non-negotiables
@@ -222,8 +222,8 @@ All docs in `docs/` are authoritative. Read in order:
 
 | Source | Target filename |
 |--------|-----------------|
-| [[<% project %> - 02 Decisions Log]] | `docs/decisions-log.md` |
-| [[<% project %> - 03 Functional Spec]] | `docs/functional-spec.md` |
+| [[<% project %> - 02 Decisions Log]] | `docs/decisions.md` |
+| [[<% project %> - 03 Functional Spec]] | `docs/spec.md` |
 | [[<% project %> - 04 Architect]] | `docs/architecture.md` |
 
 *Review `<% projectFolder %>/_resources/` and copy anything execution needs (API specs, reference diagrams, sample data) into `docs/resources/`. Skip vault-only material — in-progress sketches, raw photos, links nobody will reopen.*

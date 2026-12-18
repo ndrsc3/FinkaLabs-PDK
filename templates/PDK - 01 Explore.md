@@ -70,7 +70,7 @@ if (tp.config.target_file.path !== target + ".md") await tp.file.move(target);
 title: "<% project %> — Explore"
 type: project-doc
 project_type: <% projectType %>
-pdk_version: "2.3.0"
+pdk_version: "2.3.1"
 stage: explore
 status: in-progress
 project: "<% project %>"

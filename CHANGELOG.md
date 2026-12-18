@@ -12,6 +12,14 @@ Each version corresponds to a git tag and a GitHub Release with release notes.
 
 ---
 
+## [2.3.1] — 2026-12-17
+
+Shorter names for the docs a Build handoff copies into the code repo. No methodology change; existing projects keep working.
+
+### Changed
+
+- **`PDK - 05 Build` writes `docs/decisions.md` and `docs/spec.md`**, in place of `docs/decisions-log.md` and `docs/functional-spec.md`. `docs/architecture.md` is unchanged. One short set of names, the same in every project's repo. A project already handed off can keep its old names, or rename the two files and the paths in its `CLAUDE.md` read order.
+
 ## [2.3.0] — 2026-11-29
 
 Projects now place themselves, and a large project can split into **sub-projects**. All additive: no new required fields, and existing projects keep working; see *Migrating* below.
@@ -172,6 +180,7 @@ Additive release driven by a usage audit across six real projects in the origina
 
 ---
 
+[2.3.1]: ./
 [2.3.0]: ./
 [2.2.0]: ./
 [2.0.0]: ./

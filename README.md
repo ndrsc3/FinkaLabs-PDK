@@ -4,7 +4,7 @@ A lightweight method for taking a project from rough idea to buildable plan, des
 
 The PDK is a set of Obsidian notes and Templater templates. It walks a project through five stages, and every stage doc doubles as a context packet you hand to Claude (or any AI collaborator) at the start of a session. You never re-explain the project from scratch, and the AI works from decisions you've already made.
 
-**Current version:** 2.3.0 · [CHANGELOG](./CHANGELOG.md) · [Latest release](../../releases/latest)
+**Current version:** 2.3.1 · [CHANGELOG](./CHANGELOG.md) · [Latest release](../../releases/latest)
 
 ---
 
@@ -102,4 +102,4 @@ Initially developed by ndrsc3 for Finka Labs as an internal methodology, then re
 
 [MIT](./LICENSE). Use it, fork it, adapt it.
 
-*PDK v2.3.0*
+*PDK v2.3.1*

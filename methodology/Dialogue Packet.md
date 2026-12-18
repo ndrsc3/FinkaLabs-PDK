@@ -1,7 +1,7 @@
 ---
 title: PDK Dialogue Packet
-pdk_version: "2.3.0"
-updated: 2026-11-29
+pdk_version: "2.3.1"
+updated: 2026-12-17
 tags:
   - pdk
   - methodology
@@ -11,7 +11,7 @@ aliases:
 ---
 
 # PDK Dialogue Packet
-*Upload this one file to a voice-capable AI assistant (a project's knowledge, a custom GPT, a system prompt). It's written to the assistant. Built from PDK v2.3.0 — the output skeletons below mirror the `01 Explore` and `02 Decisions Log` templates; when the PDK version moves, re-upload it.*
+*Upload this one file to a voice-capable AI assistant (a project's knowledge, a custom GPT, a system prompt). It's written to the assistant. Built from PDK v2.3.1 — the output skeletons below mirror the `01 Explore` and `02 Decisions Log` templates; when the PDK version moves, re-upload it.*
 
 ---
 
@@ -74,7 +74,7 @@ Work in moves, not a script. **Say which move you're making** ("let me push on t
 title: "<Project> — Explore"
 type: project-doc
 project_type: <type>
-pdk_version: "2.3.0"
+pdk_version: "2.3.1"
 stage: explore
 status: in-progress
 project: "<Project>"
@@ -142,7 +142,7 @@ Then: **Challenge** the framing, **Converge** through the open questions one at 
 title: "<Project> — Decisions Log"
 type: project-doc
 project_type: <type>
-pdk_version: "2.3.0"
+pdk_version: "2.3.1"
 stage: decisions-log
 status: active
 project: "<Project>"

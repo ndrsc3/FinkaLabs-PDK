@@ -1,7 +1,7 @@
 ---
 title: Project Development Kit
-version: "2.3.0"
-updated: 2026-11-29
+version: "2.3.1"
+updated: 2026-12-17
 tags:
   - pdk
   - methodology
@@ -10,7 +10,7 @@ aliases:
 ---
 
 # Project Development Kit — Start Here
-*Finka Labs Methodology · ==v2.3.0==*
+*Finka Labs Methodology · ==v2.3.1==*
 
 For the full methodology, stage detail, and philosophy → [[Workflow Overview]]
 For observations from active use that may evolve the methodology → [[Field Notes]]
@@ -124,4 +124,4 @@ A large project can split into sub-projects: each is a full PDK project — its 
 
 ---
 
-*PDK v2.3.0 · [[Workflow Overview]] · [CHANGELOG](../CHANGELOG.md)*
+*PDK v2.3.1 · [[Workflow Overview]] · [CHANGELOG](../CHANGELOG.md)*
